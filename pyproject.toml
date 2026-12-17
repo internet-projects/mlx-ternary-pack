@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlx-ternary-pack"
+version = "0.1.0"
+description = "Ternary models in 1.75 bits per weight on Apple silicon: lossless repacks, Metal kernels, mlx-lm and mlx-vlm loaders"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Paris Michalas"}]
+urls = {Homepage = "https://github.com/internet-projects/mlx-ternary-pack"}
+requires-python = ">=3.10"
+dependencies = ["mlx>=0.30", "mlx-lm>=0.32.2", "numpy"]
+
+[project.optional-dependencies]
+vision = ["mlx-vlm>=0.8.5"]
+gguf = ["gguf"]
+test = ["pytest", "mlx-lm>=0.30", "gguf"]
+
+[project.scripts]
+mlx-ternary-pack = "mlx_ternary_pack.cli:main"
+
+[tool.setuptools]
+packages = ["mlx_ternary_pack", "mlx_ternary_pack._hook"]

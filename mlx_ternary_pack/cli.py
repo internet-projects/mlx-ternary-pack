@@ -1,0 +1,77 @@
+"""mlx-ternary-pack command line.
+
+  mlx-ternary-pack generate --model REPO_OR_DIR --prompt "..." [--mode small|fast]
+  mlx-ternary-pack chat     --model REPO_OR_DIR [--mode small|fast]
+  mlx-ternary-pack server   --model REPO_OR_DIR [--mode small|fast] [--port 8080]
+  mlx-ternary-pack repack   SRC_DIR_OR_REPO DST_DIR
+  mlx-ternary-pack vlm-generate --model REPO_OR_DIR --image IMG --prompt "..."   (vision, via mlx-vlm)
+  mlx-ternary-pack vlm-chat / vlm-server                                         (vision, via mlx-vlm)
+
+generate / chat / server are mlx-lm's own tools (same options) with 1.75-bit
+loading added. --mode small keeps weights packed (least memory); --mode fast
+unpacks to stock MLX 2-bit at load (more memory, stock speed).
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+
+def _take_mode(argv):
+    out, mode = [], None
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--mode" and i + 1 < len(argv):
+            mode = argv[i + 1]
+            i += 2
+            continue
+        if a.startswith("--mode="):
+            mode = a.split("=", 1)[1]
+            i += 1
+            continue
+        out.append(a)
+        i += 1
+    if mode is not None:
+        if mode not in ("small", "fast"):
+            sys.exit("--mode must be small or fast")
+        os.environ["MLX_TERNARY_MODE"] = mode
+    return out
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd, rest = argv[0], _take_mode(argv[1:])
+    if cmd == "repack":
+        from .repack import main as repack_main
+
+        return repack_main(rest)
+    import importlib
+
+    if cmd in ("server", "vlm-server"):
+        hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_hook")
+        os.environ["MLX_TERNARY_PATCH"] = "1"
+        os.environ["PYTHONPATH"] = hook + os.pathsep + os.environ.get("PYTHONPATH", "")
+
+    if cmd in ("vlm-generate", "vlm-chat", "vlm-server"):
+        from .model import patch_mlx_vlm
+
+        patch_mlx_vlm()
+        mod = importlib.import_module("mlx_vlm." + cmd[4:])
+    elif cmd in ("generate", "chat", "server"):
+        from .model import patch_mlx_lm
+
+        patch_mlx_lm()
+        mod = importlib.import_module(f"mlx_lm.{cmd}")
+    else:
+        sys.exit(f"unknown command {cmd!r}; see mlx-ternary-pack --help")
+    sys.argv = [f"mlx-ternary-pack {cmd}"] + rest
+    return mod.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

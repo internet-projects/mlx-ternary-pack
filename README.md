@@ -1,0 +1,98 @@
+# mlx-ternary-pack
+
+Ternary models in **1.75 bits per weight** on Apple silicon, with MLX and Metal.
+
+Ternary models (every weight is -1, 0 or +1 times a per-group scale, e.g.
+PrismML Bonsai, Microsoft BitNet b1.58, Loyal-6GB) are shipped for MLX as
+2-bit codes, which wastes a quarter of the memory. mlx-ternary-pack stores 5
+weights per byte (3^5 = 243 fits in 256) and runs the matrix products
+straight from that layout with Metal kernels compiled at run time. No
+toolchain needed, stock MLX.
+
+* **Lossless**: repacking a ternary 2-bit MLX build gives the exact same
+  weights. Greedy output matches the original token for token.
+* **About 20% smaller** in memory and on disk (Ternary Bonsai 2.5 27B:
+  7.67 -> 6.07 GB of weights).
+* **Two modes**: `small` keeps the weights packed (least memory, about 94% of
+  stock 2-bit decode speed); `fast` unpacks to stock MLX 2-bit at load (stock
+  speed, 2-bit memory). Same files for both.
+* **Text and vision**: through mlx-lm, and through mlx-vlm for image input.
+
+## Install
+
+```bash
+pip install git+https://github.com/internet-projects/mlx-ternary-pack                       # text (mlx-lm)
+pip install "mlx-ternary-pack[vision] @ git+https://github.com/internet-projects/mlx-ternary-pack"  # + image input (mlx-vlm)
+```
+
+## Run
+
+```bash
+mlx-ternary-pack generate --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit --prompt "Hello" --mode small
+mlx-ternary-pack chat     --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit
+mlx-ternary-pack server   --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit --port 8080   # OpenAI-compatible
+mlx-ternary-pack vlm-generate --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit --image photo.jpg --prompt "Describe this image."
+```
+
+`generate`, `chat` and `server` are mlx-lm's own tools and take the same
+options; `vlm-generate`, `vlm-chat` and `vlm-server` are mlx-vlm's. Add
+`--mode fast` for stock 2-bit speed.
+
+From Python:
+
+```python
+from mlx_ternary_pack import load
+from mlx_lm import generate
+
+model, tok = load("netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit", mode="small")
+print(generate(model, tok, "Hello", max_tokens=50))
+```
+
+or call `mlx_ternary_pack.patch_mlx_lm()` (or `patch_mlx_vlm()`) once, and
+existing `mlx_lm.load` / `mlx_vlm.load` code loads 1.75-bit folders as well.
+
+## Repack any ternary MLX build
+
+```bash
+mlx-ternary-pack repack prism-ml/Ternary-Bonsai-2-9B-mlx-2bit ./Ternary-Bonsai-2-9B-mlx-1.75bit
+```
+
+Works on ternary 2-bit `QuantizedLinear` layers, PrismML Hadamard-rotated
+layers (`prism_hadamard_qwen35`) and mlx-lm `BitLinear` (BitNet). Other
+tensors (embeddings, head, vision tower, MTP head) are copied unchanged. The
+tool reloads the result and checks that the first greedy tokens match the
+source.
+
+## Speed (MacBook Pro M5 Max, MLX 0.32, greedy decode)
+
+| model | stock 2-bit | small | fast |
+|---|---|---|---|
+| Loyal-6GB (Qwen3.8 27B, ternary) | 49.4-50.5 tok/s | 46.5-47.0 tok/s | 48.7-49.6 tok/s |
+| BitNet b1.58 2B-4T (vs stock mlx-lm BitLinear) | 252 tok/s | 271 tok/s | 272-276 tok/s |
+
+Small mode is limited by arithmetic, not memory bandwidth (5 weights per byte
+need more work to unpack than 4). Prefill turns the packed weights into stock
+2-bit on the fly and uses MLX's matrix kernels.
+
+## Format
+
+Per output row and group of G weights (G = 128 by default): G/5 rounded up
+bytes, each holding 5 base-3 digits in the llama.cpp TQ1_0 byte code, laid
+out "planar" (24 body bytes whose 5 digits map to 5 contiguous runs of
+inputs, then 2 tail bytes) so a kernel lane reads 4 bytes and 5 aligned
+vectors of activations. One fp16 scale per group (optional per-group bias).
+G = 128: 1.625 bits of codes + 0.125 of scale = **1.75 bpw** (MLX 2-bit
+g128 with scale and bias: 2.25). The `config.json` of a packed model has a
+`"trit"` section listing the packed layers.
+
+## Tests
+
+```bash
+pip install -e ".[test]" && pytest
+```
+
+## Licence and credits
+
+Apache-2.0. Built by Paris Michalas, [NetProjects](https://netprojects.com).
+Ternary byte code from llama.cpp TQ1_0. Hadamard-rotated packs follow
+PrismML's Bonsai format as implemented in mlx-lm / mlx-vlm.
