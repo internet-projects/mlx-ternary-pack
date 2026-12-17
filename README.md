@@ -51,6 +51,22 @@ print(generate(model, tok, "Hello", max_tokens=50))
 or call `mlx_ternary_pack.patch_mlx_lm()` (or `patch_mlx_vlm()`) once, and
 existing `mlx_lm.load` / `mlx_vlm.load` code loads 1.75-bit folders as well.
 
+### Without installing this package
+
+Each 1.75-bit model repo also carries `mlx_ternary_pack_model.py`, a single
+file with this package's runtime that `config.json` names as `model_file`.
+Plain mlx-lm (0.32.2 or newer) runs it when you allow checkpoint code:
+
+```bash
+pip install mlx-lm
+mlx_lm.generate --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit --trust-remote-code --prompt "Hello"
+MLX_TERNARY_MODE=fast mlx_lm.generate --model ... --trust-remote-code --prompt "Hello"   # stock 2-bit speed
+```
+
+Text only (image input needs the package and mlx-vlm). The installed package
+ignores the file. `mlx-ternary-pack add-model-file DIR` adds it to a folder
+packed by an older version; `repack` adds it by default.
+
 ## Repack any ternary MLX build
 
 ```bash
@@ -90,6 +106,19 @@ g128 with scale and bias: 2.25). The `config.json` of a packed model has a
 ```bash
 pip install -e ".[test]" && pytest
 ```
+
+## Related work
+
+* [inductiveML/ternel](https://github.com/inductiveML/ternel) packs Ternary
+  Bonsai 27B for MLX at 1.75 bits per weight as well
+  ([model](https://huggingface.co/inductiveML/Ternary-Bonsai-27B-mlx-lossless-1.75bpw)),
+  with its own layout and Metal kernels, loaded by plain mlx-lm through a
+  shipped model file.
+* llama.cpp `TQ1_0` and PrismML's `PTQ1_0` store ternary weights at about the
+  same density for GGUF.
+* [FaizPalwala/mlx-ternary](https://github.com/FaizPalwala/mlx-ternary) packs
+  5 trits per byte in padded 32-byte blocks (2.0 bits per weight), for
+  Bonsai 27B.
 
 ## Licence and credits
 

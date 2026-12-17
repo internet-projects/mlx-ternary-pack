@@ -4,6 +4,7 @@
   mlx-ternary-pack chat     --model REPO_OR_DIR [--mode small|fast]
   mlx-ternary-pack server   --model REPO_OR_DIR [--mode small|fast] [--port 8080]
   mlx-ternary-pack repack   SRC_DIR_OR_REPO DST_DIR
+  mlx-ternary-pack add-model-file DIR [DIR ...]   (let plain mlx-lm load a 1.75-bit dir)
   mlx-ternary-pack vlm-generate --model REPO_OR_DIR --image IMG --prompt "..."   (vision, via mlx-vlm)
   mlx-ternary-pack vlm-chat / vlm-server                                         (vision, via mlx-vlm)
 
@@ -50,6 +51,14 @@ def main(argv=None):
         from .repack import main as repack_main
 
         return repack_main(rest)
+    if cmd == "add-model-file":
+        from .model_file import add_model_file
+
+        if not rest:
+            sys.exit("usage: mlx-ternary-pack add-model-file DIR [DIR ...]")
+        for d in rest:
+            print(add_model_file(d))
+        return 0
     import importlib
 
     if cmd in ("server", "vlm-server"):

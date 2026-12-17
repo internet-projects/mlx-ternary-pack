@@ -200,6 +200,8 @@ def load_model(model_path, lazy=False, mode="small", fuse=None, **kw):
     from mlx_lm import utils as lm_utils
 
     model_path = Path(model_path)
+    # Installed kit: build the stock mlx-lm model, never the shipped model_file.
+    kw["model_config"] = dict(kw.get("model_config") or {}, model_file=None)
     model, config = lm_utils.load_model(model_path, lazy=True, strict=False, **kw)
     weights = {}
     for wf in sorted(glob.glob(str(model_path / "model*.safetensors"))):

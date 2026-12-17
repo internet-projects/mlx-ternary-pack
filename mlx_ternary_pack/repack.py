@@ -24,6 +24,7 @@ from pathlib import Path
 import mlx.core as mx
 
 from .model import convert_model, load_model, save_model
+from .model_file import add_model_file
 
 
 def greedy(model, tok, n):
@@ -59,6 +60,7 @@ def main(argv=None):
     conv = convert_model(model, verbose=True)
     mx.eval(model.parameters())
     save_model(model, src, dst, conv)
+    add_model_file(dst)  # plain mlx-lm can load it with --trust-remote-code
     saved = set(dict(tree_flatten(model.parameters())).keys())
     del model
     gc.collect()

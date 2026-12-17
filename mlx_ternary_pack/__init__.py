@@ -5,7 +5,7 @@ from .model import convert_model, load, load_model, patch_mlx_lm, patch_mlx_vlm,
 from .fuse import fuse_siblings
 from . import pack, gguf_ternary
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "TritLinear",
     "dequantize_ref",

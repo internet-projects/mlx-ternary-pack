@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mlx-ternary-pack"
-version = "0.1.0"
+version = "0.1.1"
 description = "Ternary models in 1.75 bits per weight on Apple silicon: lossless repacks, Metal kernels, mlx-lm and mlx-vlm loaders"
 readme = "README.md"
 license = {text = "Apache-2.0"}
