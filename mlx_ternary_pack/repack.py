@@ -5,7 +5,8 @@
 Lossless: every ternary 2-bit layer becomes packed trits (planar layout); all
 other tensors are kept as they are, including tensors mlx-lm does not load
 (vision tower, MTP head), which go to an extra shard so nothing is lost.
-Then reloads DST with mlx_ternary_pack.load_model (small and fast) and checks that the
+Every packed layer is checked bit for bit against the source, and
+trit-manifest.json stores a SHA-256 per file and per tensor. Then reloads DST with mlx_ternary_pack.load_model (small and fast) and checks that the
 first greedy tokens match the source model.
 """
 
@@ -25,6 +26,7 @@ import mlx.core as mx
 
 from .model import convert_model, load_model, save_model
 from .model_file import add_model_file
+from .manifest import write_manifest
 
 
 def greedy(model, tok, n):
@@ -57,7 +59,11 @@ def main(argv=None):
     t0 = time.perf_counter()
     model, tok = load(str(src))
     ref = greedy(model, tok, a.check_tokens)
-    conv = convert_model(model, verbose=True)
+    conv = convert_model(model, verbose=True, verify=True)
+    exact = dict(layers=len(conv), embeddings=sum(1 for v in conv.values() if v.get("kind") == "embedding"),
+                 mismatching_elements=sum(v["mismatch"] for v in conv.values()))
+    if exact["mismatching_elements"]:
+        sys.exit(f"[repack] STOP: packed weights differ from the source: {exact}")
     mx.eval(model.parameters())
     save_model(model, src, dst, conv)
     add_model_file(dst)  # plain mlx-lm can load it with --trust-remote-code
@@ -91,7 +97,8 @@ def main(argv=None):
     dst_gb = sum(os.path.getsize(f) for f in glob.glob(str(dst / "*.safetensors"))) / 1e9
     print(f"[repack] {len(conv)} layers packed, {len(extra)} extra tensors kept; {src_gb:.3f} -> {dst_gb:.3f} GB "
           f"in {time.perf_counter() - t0:.0f} s")
-    out = dict(src=str(src), dst=str(dst), layers=len(conv), extra=len(extra), src_gb=src_gb, dst_gb=dst_gb)
+    out = dict(src=str(src), dst=str(dst), layers=len(conv), extra=len(extra), src_gb=src_gb, dst_gb=dst_gb,
+               bit_exact=exact)
     for mode in ("small", "fast"):
         m2, _ = load_model(dst, mode=mode)
         toks = greedy(m2, tok, a.check_tokens)
@@ -103,6 +110,8 @@ def main(argv=None):
         mx.clear_cache()
     out["text"] = tok.decode(ref)
     (dst / "repack-check.json").write_text(json.dumps(out, indent=1) + "\n")
+    m = write_manifest(dst, check={k: out[k] for k in ("bit_exact", "small_same", "fast_same")})
+    print(f"[repack] wrote {m.name}")
 
 
 if __name__ == "__main__":

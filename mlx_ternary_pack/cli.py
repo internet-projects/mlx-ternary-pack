@@ -5,6 +5,7 @@
   mlx-ternary-pack server   --model REPO_OR_DIR [--mode small|fast] [--port 8080]
   mlx-ternary-pack repack   SRC_DIR_OR_REPO DST_DIR
   mlx-ternary-pack add-model-file DIR [DIR ...]   (let plain mlx-lm load a 1.75-bit dir)
+  mlx-ternary-pack verify DIR_OR_REPO [--files-only] (check files and tensors against trit-manifest.json)
   mlx-ternary-pack vlm-generate --model REPO_OR_DIR --image IMG --prompt "..."   (vision, via mlx-vlm)
   mlx-ternary-pack vlm-chat / vlm-server                                         (vision, via mlx-vlm)
 
@@ -51,6 +52,24 @@ def main(argv=None):
         from .repack import main as repack_main
 
         return repack_main(rest)
+    if cmd == "verify":
+        from pathlib import Path
+
+        from .manifest import verify_manifest
+
+        paths = [a for a in rest if not a.startswith("--")]
+        if len(paths) != 1:
+            sys.exit("usage: mlx-ternary-pack verify DIR_OR_REPO [--files-only]")
+        d = Path(paths[0])
+        if not d.exists():
+            from huggingface_hub import snapshot_download
+
+            d = Path(snapshot_download(paths[0]))
+        ok, problems = verify_manifest(d, files_only="--files-only" in rest)
+        for p in problems:
+            print(p)
+        print("OK: every file and tensor matches trit-manifest.json" if ok else f"FAILED: {len(problems)} differences")
+        return 0 if ok else 1
     if cmd == "add-model-file":
         from .model_file import add_model_file
 

@@ -46,12 +46,41 @@ def _set_module(model, path, new):
         setattr(parent, last, new)
 
 
-def convert_model(model: nn.Module, predicate=None, verbose=True):
-    """Replace every ternary-exact affine 2-bit QuantizedLinear with TritLinear.
+def _verify(src, new, kind):
+    """Bit-exact check of one converted layer against its source module.
+    Returns the number of mismatching elements (0 = exact)."""
+    import numpy as np
+
+    tl = new.inner if kind == "hadamard" else new
+    if kind == "bitlinear":
+        from . import planar, pack
+
+        w = np.array(src.weight)
+        n = src.out_features
+        codes = np.concatenate([(w >> (2 * i)) & 3 for i in range(4)], axis=0)[:n].astype(np.int8) - 1
+        unpack = planar.unpack_trits if tl.layout == "p5" else pack.unpack_trits
+        got = unpack(np.array(tl.trits), tl.input_dims, tl.group_size)
+        return int((got != codes).sum())
+    back = tl.to_quantized_linear()
+    bad = int(mx.sum(back.weight != src.weight).item())
+    bad += int(mx.sum(back.scales != src.scales).item())
+    sb = src.biases if src.biases is not None else None
+    if sb is not None:
+        bad += int(mx.sum(back.biases != sb).item())
+    return bad
+
+
+def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, embeddings=True):
+    """Replace every ternary-exact affine 2-bit QuantizedLinear (and, with
+    embeddings=True, 2-bit QuantizedEmbedding) with the packed layer.
 
     predicate(path, module) -> bool can restrict which layers convert.
-    Returns {path: {"group_size": g}} for the converted layers.
+    verify=True checks every converted layer bit for bit against its source
+    (codes, scales, biases) and records "mismatch" per layer (0 = exact).
+    Returns {path: {"group_size": g, ...}} for the converted layers.
     """
+    from .layers import TritEmbedding
+
     converted = {}
     skipped = []
     from . import hadamard
@@ -59,27 +88,42 @@ def convert_model(model: nn.Module, predicate=None, verbose=True):
     for path, mod in _named_modules(model):
         had = hadamard.is_hadamard_linear(mod)
         bit = type(mod).__name__ == "BitLinear"
-        if not (had or bit or isinstance(mod, nn.QuantizedLinear)):
+        emb = embeddings and isinstance(mod, nn.QuantizedEmbedding)
+        if not (had or bit or emb or isinstance(mod, nn.QuantizedLinear)):
             continue
         if predicate is not None and not predicate(path, mod):
             continue
         try:
             if had:
-                new = hadamard.from_hadamard_linear(mod)
+                new, kind = hadamard.from_hadamard_linear(mod), "hadamard"
             elif bit:
-                new = TritLinear.from_bitlinear(mod)
+                new, kind = TritLinear.from_bitlinear(mod), "bitlinear"
+            elif emb:
+                if getattr(mod, "mode", "affine") != "affine" or mod.bits != 2:
+                    raise ValueError("embedding is not affine 2-bit")
+                new, kind = TritEmbedding.from_quantized_embedding(mod), "embedding"
             else:
-                new = TritLinear.from_quantized_linear(mod)
+                new, kind = TritLinear.from_quantized_linear(mod), "linear"
         except ValueError as e:
             skipped.append((path, str(e)))
             continue
-        _set_module(model, path, new)
         tl = new.inner if had else new
-        converted[path] = {"group_size": tl.group_size, "layout": tl.layout}
+        ent = {"group_size": tl.group_size, "layout": tl.layout}
         if had:
-            converted[path]["hadamard_block"] = mod.block
+            ent["hadamard_block"] = mod.block
+        if emb:
+            ent["kind"] = "embedding"
+        if verify:
+            mx.eval(tl.trits, tl.tscales)
+            ent["mismatch"] = _verify(mod, new, kind)
+        _set_module(model, path, new)
+        converted[path] = ent
     if verbose:
-        print(f"[mlx_ternary_pack] converted {len(converted)} layers, skipped {len(skipped)}")
+        nemb = sum(1 for v in converted.values() if v.get("kind") == "embedding")
+        print(f"[mlx_ternary_pack] converted {len(converted)} layers ({nemb} embeddings), skipped {len(skipped)}")
+        if verify:
+            bad = sum(v["mismatch"] for v in converted.values())
+            print(f"[mlx_ternary_pack] bit-exact check: {bad} mismatching elements over {len(converted)} layers")
         for p, why in skipped[:10]:
             print(f"[mlx_ternary_pack]   skip {p}: {why}")
     return converted
@@ -105,7 +149,7 @@ def save_model(model, src_path, dst_path, converted, group_size=128, shard_gb=5.
         "version": VERSION,
         "group_size": group_size,
         "layout": layouts.pop() if len(layouts) == 1 else "mixed",
-        "layers": converted,
+        "layers": {p: {k: v for k, v in e.items() if k != "mismatch"} for p, e in converted.items()},
     }
     (dst / "config.json").write_text(json.dumps(cfg, indent=2) + "\n")
     weights = dict(tree_flatten(model.parameters()))
@@ -147,9 +191,14 @@ def to_fast(model, verbose=False):
 
     "fast" mode: the download stays small, but in memory the layers run at
     stock 2-bit speed (and use 2-bit memory)."""
+    from .layers import TritEmbedding
+
     n = 0
     for path, mod in _named_modules(model):
-        if isinstance(mod, TritLinear):
+        if isinstance(mod, TritEmbedding):
+            _set_module(model, path, mod.to_quantized_embedding())
+            n += 1
+        elif isinstance(mod, TritLinear):
             _set_module(model, path, mod.to_quantized_linear())
             n += 1
     if verbose:
@@ -172,6 +221,13 @@ def install_trit_layers(model, tcfg, weights):
         sc = weights[f"{wpath}.tscales"]
         n = tr.shape[0]
         k = sc.shape[1] * g
+        if ent.get("kind") == "embedding":
+            from .layers import TritEmbedding
+
+            _set_module(model, path, TritEmbedding(
+                n, k, group_size=g, affine=f"{wpath}.tbiases" in weights,
+                scale_dtype=sc.dtype, layout=ent.get("layout", ldef)))
+            continue
         layer = TritLinear(
             k,
             n,
@@ -266,6 +322,18 @@ def patch_mlx_vlm():
     """Make mlx_vlm.load (and its generate / chat / server tools) load
     1.75-bit directories, vision included. Mode from MLX_TERNARY_MODE."""
     from mlx_vlm import utils as vlm_utils
+
+    gma = vlm_utils.get_model_and_args
+    if not getattr(gma, "_mlx_ternary_pack", False):
+        # Our repos name a text-only model file for plain mlx-lm; with the kit,
+        # mlx-vlm must build its own (vision) model instead.
+        def get_model_and_args(config, *a, **kw):
+            if isinstance(config, dict) and "trit" in config and config.get("model_file"):
+                config = {k: v for k, v in config.items() if k != "model_file"}
+            return gma(config, *a, **kw)
+
+        get_model_and_args._mlx_ternary_pack = True
+        vlm_utils.get_model_and_args = get_model_and_args
 
     orig = vlm_utils.load_model_weights
     if getattr(orig, "_mlx_ternary_pack", False):

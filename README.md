@@ -73,11 +73,22 @@ packed by an older version; `repack` adds it by default.
 mlx-ternary-pack repack prism-ml/Ternary-Bonsai-2-9B-mlx-2bit ./Ternary-Bonsai-2-9B-mlx-1.75bit
 ```
 
-Works on ternary 2-bit `QuantizedLinear` layers, PrismML Hadamard-rotated
-layers (`prism_hadamard_qwen35`) and mlx-lm `BitLinear` (BitNet). Other
-tensors (embeddings, head, vision tower, MTP head) are copied unchanged. The
-tool reloads the result and checks that the first greedy tokens match the
-source.
+Works on ternary 2-bit `QuantizedLinear` layers and token embeddings
+(`QuantizedEmbedding`, also when tied to the output head), PrismML
+Hadamard-rotated layers (`prism_hadamard_qwen35`) and mlx-lm `BitLinear`
+(BitNet). Other tensors (non-ternary embeddings or heads, vision tower, MTP
+head) are copied unchanged. The tool:
+
+* checks every packed layer **bit for bit** against the source (codes,
+  scales, biases) and stops on any difference;
+* writes `trit-manifest.json` with a SHA-256 for every file and every tensor;
+* reloads the result and checks that the first greedy tokens match the source.
+
+Check a download (or a local folder) against its manifest:
+
+```bash
+mlx-ternary-pack verify netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit
+```
 
 ## Speed (MacBook Pro M5 Max, MLX 0.32, greedy decode)
 

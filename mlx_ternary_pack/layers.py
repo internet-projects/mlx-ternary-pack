@@ -401,3 +401,57 @@ class TritLinear(nn.Module):
         if "tbiases" in self:
             nbytes += self.tbiases.nbytes
         return 8 * nbytes / (self.input_dims * self.output_dims)
+
+
+class TritEmbedding(TritLinear):
+    """Token embedding with T5 ternary rows (vocab x dims), same tensors as
+    TritLinear (trits, tscales, optional tbiases). __call__ gathers and
+    unpacks only the requested rows; as_linear() is the tied output head and
+    runs the TritLinear kernels."""
+
+    def __init__(self, num_embeddings, dims, group_size=128, affine=False, scale_dtype=mx.float16, layout=None):
+        super().__init__(dims, num_embeddings, bias=False, group_size=group_size,
+                         affine=affine, scale_dtype=scale_dtype, layout=layout)
+
+    @property
+    def num_embeddings(self):
+        return self.output_dims
+
+    @property
+    def dims(self):
+        return self.input_dims
+
+    @classmethod
+    def from_quantized_embedding(cls, qe, symmetric="auto"):
+        """Lossless from an affine 2-bit QuantizedEmbedding with codes in {0,1,2}."""
+        tl = TritLinear.from_quantized_linear(qe, symmetric=symmetric)
+        e = cls(tl.output_dims, tl.input_dims, group_size=tl.group_size,
+                affine="tbiases" in tl, scale_dtype=tl.tscales.dtype, layout=tl.layout)
+        e.trits, e.tscales = tl.trits, tl.tscales
+        if "tbiases" in tl:
+            e.tbiases = tl.tbiases
+        return e
+
+    def __call__(self, ids):
+        shape = ids.shape
+        flat = ids.reshape(-1)
+        codes = mx.take(self.trits, flat, axis=0)
+        scales = mx.take(self.tscales, flat, axis=0)
+        biases = self.get("tbiases")
+        if biases is not None:
+            biases = mx.take(biases, flat, axis=0)
+        deq = dequantize_ref_p5 if self.layout == "p5" else dequantize_ref
+        w = deq(codes, scales, biases, self.input_dims, self.group_size, self.tscales.dtype)
+        return w.reshape(*shape, self.input_dims)
+
+    def as_linear(self, x):
+        return TritLinear.__call__(self, x)
+
+    def to_quantized_embedding(self) -> nn.QuantizedEmbedding:
+        ql = self.to_quantized_linear()
+        qe = nn.QuantizedEmbedding(self.output_dims, self.input_dims, group_size=self.group_size, bits=2)
+        qe.weight, qe.scales, qe.biases = ql.weight, ql.scales, ql.biases
+        return qe
+
+    def _extra_repr(self):
+        return f"{self.num_embeddings}, {self.dims}, group_size={self.group_size}, layout={self.layout}"
