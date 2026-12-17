@@ -11,11 +11,14 @@ toolchain needed, stock MLX.
 
 * **Lossless**: repacking a ternary 2-bit MLX build gives the exact same
   weights. Greedy output matches the original token for token.
-* **About 20% smaller** in memory and on disk (Ternary Bonsai 2.5 27B:
-  7.67 -> 6.07 GB of weights).
-* **Two modes**: `small` keeps the weights packed (least memory, about 94% of
-  stock 2-bit decode speed); `fast` unpacks to stock MLX 2-bit at load (stock
-  speed, 2-bit memory). Same files for both.
+* **Smaller**: packed layers shrink by 22% against MLX 2-bit (1.75 instead of
+  2.25 bits per weight). Whole downloads shrink by 6-22%, depending on how much
+  of the model is not ternary (Ternary Bonsai 8B: 2.30 -> 1.79 GB; Ternary
+  Bonsai 2.5 27B with its vision tower: 8.60 -> 7.00 GB; BitNet b1.58 2B:
+  1.18 -> 1.11 GB). Per-model numbers are in the table below.
+* **Two modes**: `small` keeps the weights packed (least memory, about 83-105%
+  of `fast` decode speed depending on the model); `fast` unpacks to stock MLX
+  2-bit at load (stock speed, 2-bit memory). Same files for both.
 * **Text and vision**: through mlx-lm, and through mlx-vlm for image input.
 
 ## Install
@@ -96,6 +99,27 @@ mlx-ternary-pack verify netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit
 |---|---|---|---|
 | Loyal-6GB (Qwen3.8 27B, ternary) | 49.4-50.5 tok/s | 46.5-47.0 tok/s | 48.7-49.6 tok/s |
 | BitNet b1.58 2B-4T (vs stock mlx-lm BitLinear) | 252 tok/s | 271 tok/s | 272-276 tok/s |
+
+All 11 published repacks, short check (plain mlx-lm 0.32.2 with the shipped
+model file, 32 greedy tokens, one run each, so expect a few percent of noise):
+
+| repo (netprojects/...) | download, 2-bit -> 1.75-bit | small | fast |
+|---|---|---|---|
+| Ternary-Bonsai-1.7B-mlx-1.75bit | 0.48 -> 0.38 GB (-22%) | 397 tok/s | 478 tok/s |
+| Ternary-Bonsai-4B-mlx-1.75bit | 1.13 -> 0.88 GB (-22%) | 262 tok/s | 288 tok/s |
+| Ternary-Bonsai-8B-mlx-1.75bit | 2.30 -> 1.79 GB (-22%) | 182 tok/s | 191 tok/s |
+| Ternary-Bonsai-27B-mlx-1.75bit | 8.49 -> 6.83 GB (-20%) | 55 tok/s | 60 tok/s |
+| Ternary-Bonsai-2-2B-mlx-1.75bit | 1.20 -> 1.11 GB (-7%) | 347 tok/s | 333 tok/s |
+| Ternary-Bonsai-2-4B-mlx-1.75bit | 1.87 -> 1.65 GB (-12%) | 215 tok/s | 209 tok/s |
+| Ternary-Bonsai-2-9B-mlx-1.75bit | 3.46 -> 2.97 GB (-14%) | 149 tok/s | 140 tok/s |
+| Ternary-Bonsai-2-27B-mlx-1.75bit | 8.60 -> 7.00 GB (-19%) | 48 tok/s | 47 tok/s |
+| Ternary-Bonsai-2.5-27B-mlx-1.75bit | 8.60 -> 7.00 GB (-19%) | 47 tok/s | 47 tok/s |
+| Loyal-6GB-MLX-1.75bit | 8.34 -> 6.82 GB (-18%) | 49 tok/s | 52 tok/s |
+| BitNet-b1.58-2B-4T-MLX-1.75bit | 1.18 -> 1.11 GB (-6%) | 270 tok/s | 289 tok/s |
+
+The Bonsai 2 and 2.5 sizes include their vision towers. BitNet's own
+checkpoint already stores 2 bits per weight with one scale per tensor, so its
+packed layers shrink by 12% rather than 22%.
 
 Small mode is limited by arithmetic, not memory bandwidth (5 weights per byte
 need more work to unpack than 4). Prefill turns the packed weights into stock
