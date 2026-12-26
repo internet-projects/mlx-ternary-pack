@@ -1,6 +1,6 @@
-"""Read ternary GGUF tensors (TQ1_0, PTQ1_0, TQ2_0) into trits + scales.
+"""Read ternary GGUF tensors (TQ1_0, PTQ1_0, TQ2_0, PQ2_0) into trits + scales.
 
-Pure numpy, mirrors ggml-quants.c. Use it to move a ternary GGUF tensor into
+Pure numpy, mirrors ggml-quants.c (PTQ1_0 and PQ2_0: the PrismML fork's). Use it to move a ternary GGUF tensor into
 the T5 format without going through floats:
 
     trits, scales, g = decode_tensor(raw_bytes, k, "TQ1_0")
@@ -18,6 +18,7 @@ BLOCKS = {
     "TQ1_0": (256, 54),   # qs[48] qh[4] d
     "PTQ1_0": (128, 28),  # qs[24] qh[2] d
     "TQ2_0": (256, 66),   # qs[64] d
+    "PQ2_0": (128, 34),   # d qs[32]
 }
 
 
@@ -49,7 +50,8 @@ def decode_blocks(raw: np.ndarray, qtype: str):
     """raw uint8 [n_blocks, block_bytes] -> (trits int8 [n_blocks, qk], d fp16 [n_blocks])."""
     qk, bb = BLOCKS[qtype]
     blocks = np.asarray(raw, dtype=np.uint8).reshape(-1, bb)
-    d = blocks[:, bb - 2 : bb].copy().view(np.float16).reshape(-1)
+    at = 0 if qtype == "PQ2_0" else bb - 2
+    d = blocks[:, at : at + 2].copy().view(np.float16).reshape(-1)
     if qtype == "TQ1_0":
         t = _decode_tq1_like(blocks, 256, (32, 16))
     elif qtype == "PTQ1_0":
@@ -61,6 +63,11 @@ def decode_blocks(raw: np.ndarray, qtype: str):
             for l in range(4):
                 parts.append(((qs[:, j : j + 32] >> (2 * l)) & 3).astype(np.int8))
         t = np.concatenate(parts, axis=1) - 1
+    elif qtype == "PQ2_0":
+        q = (blocks[:, 2:, None] >> np.arange(0, 8, 2, dtype=np.uint8)) & 3
+        if (q == 3).any():
+            raise ValueError("PQ2_0 codes include 3: not a ternary tensor")
+        t = q.astype(np.int8).reshape(-1, qk) - 1
     else:
         raise ValueError(qtype)
     return t, d

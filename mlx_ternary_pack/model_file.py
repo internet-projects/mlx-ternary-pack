@@ -7,7 +7,9 @@ directory and sets that key. The file holds the sources of the modules the
 packed layers need (pack, planar, kernels*, layers, hadamard, model), copied
 verbatim from this package, and a ``Model`` class that subclasses mlx-lm's own
 model for the directory's ``model_type``. It imports only mlx, mlx-lm and
-numpy (which mlx-lm already needs).
+numpy (which mlx-lm already needs). When the source model came with its own
+``model_file`` (an architecture mlx-lm does not have), that file is embedded
+too and the ``Model`` class subclasses the one in there.
 
 Installed mlx-ternary-pack ignores ``model_file`` and loads as before.
 """
@@ -20,7 +22,7 @@ from pathlib import Path
 
 FILE_NAME = "mlx_ternary_pack_model.py"
 # Load order: a module comes after the modules it imports at top level.
-MODULES = ("pack", "planar", "kernels", "kernels7", "kernels14", "layers", "hadamard", "model")
+MODULES = ("pack", "planar", "kernels", "kernels7", "kernels14", "kernels_moe", "layers", "moe", "hadamard", "model")
 
 _TEMPLATE = '''"""mlx-ternary-pack runtime for this 1.75-bit model, for plain mlx-lm.
 
@@ -52,6 +54,8 @@ import mlx.core as mx
 
 BASE_MODEL_TYPE = {base!r}
 _PKG = {pkg!r}
+# The source model's own code (its notice and licence apply), or None.
+_BASE_SOURCE = {base_source!r}
 _SOURCES = (
 {sources}
 )
@@ -76,7 +80,19 @@ def _runtime():
     return pkg
 
 
-_base = importlib.import_module(f"mlx_lm.models.{{BASE_MODEL_TYPE}}")
+def _base_module():
+    if _BASE_SOURCE is None:
+        return importlib.import_module(f"mlx_lm.models.{{BASE_MODEL_TYPE}}")
+    name = _PKG + "_base"
+    if name not in sys.modules:
+        mod = types.ModuleType(name)
+        mod.__file__ = f"<{{BASE_MODEL_TYPE}} model file>"
+        sys.modules[name] = mod
+        exec(compile(_BASE_SOURCE, mod.__file__, "exec"), mod.__dict__)
+    return sys.modules[name]
+
+
+_base = _base_module()
 
 
 @dataclass
@@ -109,7 +125,7 @@ def _sources():
     return [(m, (here / f"{m}.py").read_text()) for m in MODULES]
 
 
-def emit(base_model_type: str) -> str:
+def emit(base_model_type: str, base_source: str = None) -> str:
     from . import __version__
 
     srcs = _sources()
@@ -120,7 +136,7 @@ def emit(base_model_type: str) -> str:
     )
     body = ",\n".join(f"    ({m!r}, {s!r})" for m, s in srcs)
     return _TEMPLATE.format(
-        version=__version__, pkg=pkg, hashes=hashes, base=base_model_type, sources=body
+        version=__version__, pkg=pkg, hashes=hashes, base=base_model_type, base_source=base_source, sources=body
     )
 
 
@@ -133,7 +149,8 @@ def add_model_file(model_dir) -> Path:
     if "trit" not in cfg:
         raise ValueError(f"{d} is not a 1.75-bit (mlx-ternary-pack) directory")
     out = d / FILE_NAME
-    out.write_text(emit(cfg["model_type"]))
+    base_file = cfg["trit"].get("base_model_file")
+    out.write_text(emit(cfg["model_type"], (d / base_file).read_text() if base_file else None))
     cfg["model_file"] = FILE_NAME
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
     return out

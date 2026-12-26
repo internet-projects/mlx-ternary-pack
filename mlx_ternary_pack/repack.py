@@ -2,7 +2,7 @@
 
     mlx-ternary-pack repack SRC_DIR DST_DIR [--check-tokens 32]
 
-Lossless: every ternary 2-bit layer becomes packed trits (planar layout); all
+Lossless: every ternary 2-bit layer, expert layers included, becomes packed trits (planar layout); all
 other tensors are kept as they are, including tensors mlx-lm does not load
 (vision tower, MTP head), which go to an extra shard so nothing is lost.
 Every packed layer is checked bit for bit against the source, and
@@ -13,6 +13,7 @@ first greedy tokens match the source model.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import gc
 import glob
 import json
@@ -45,6 +46,11 @@ def main(argv=None):
     ap.add_argument("src", help="local folder or Hugging Face repo id of a ternary 2-bit MLX build")
     ap.add_argument("dst")
     ap.add_argument("--check-tokens", type=int, default=32)
+    ap.add_argument("--trust-remote-code", action="store_true",
+                    help="run the source's own model file (architectures mlx-lm does not have)")
+    ap.add_argument("--extra", action="append", metavar="GLOB",
+                    help="tensors to carry over that the text model does not load; default: all of them, "
+                    "or none when the source has its own model file, which may rename tensors")
     a = ap.parse_args(argv)
     from mlx_lm import load
     from mlx.utils import tree_flatten
@@ -57,10 +63,14 @@ def main(argv=None):
     if dst.exists():
         shutil.rmtree(dst)
     t0 = time.perf_counter()
-    model, tok = load(str(src))
+    trust = dict(trust_remote_code=True) if a.trust_remote_code else {}
+    model, tok = load(str(src), **trust)
+    own_code = bool(json.loads((src / "config.json").read_text()).get("model_file"))
+    extra_globs = a.extra or ([] if own_code else ["*"])
     ref = greedy(model, tok, a.check_tokens)
     conv = convert_model(model, verbose=True, verify=True)
     exact = dict(layers=len(conv), embeddings=sum(1 for v in conv.values() if v.get("kind") == "embedding"),
+                 expert_layers=sum(1 for v in conv.values() if v.get("kind") == "switch"),
                  mismatching_elements=sum(v["mismatch"] for v in conv.values()))
     if exact["mismatching_elements"]:
         sys.exit(f"[repack] STOP: packed weights differ from the source: {exact}")
@@ -78,6 +88,8 @@ def main(argv=None):
     for f in sorted(glob.glob(str(src / "model*.safetensors"))):
         for k, v in mx.load(f).items():
             base = k.rsplit(".", 1)[0]
+            if not any(fnmatch.fnmatch(k, g) for g in extra_globs):
+                continue
             if k in saved or base in conv_bases or ("language_model." + k) in saved:
                 continue
             if any(k.endswith(s) for s in (".weight", ".scales", ".biases")) and (
@@ -100,7 +112,7 @@ def main(argv=None):
     out = dict(src=str(src), dst=str(dst), layers=len(conv), extra=len(extra), src_gb=src_gb, dst_gb=dst_gb,
                bit_exact=exact)
     for mode in ("small", "fast"):
-        m2, _ = load_model(dst, mode=mode)
+        m2, _ = load_model(dst, mode=mode, **trust)
         toks = greedy(m2, tok, a.check_tokens)
         same = next((i for i, (x, y) in enumerate(zip(ref, toks)) if x != y), min(len(ref), len(toks)))
         out[f"{mode}_same"] = same
@@ -109,6 +121,7 @@ def main(argv=None):
         gc.collect()
         mx.clear_cache()
     out["text"] = tok.decode(ref)
+    shutil.rmtree(dst / "__pycache__", ignore_errors=True)  # left by a source's own model file
     (dst / "repack-check.json").write_text(json.dumps(out, indent=1) + "\n")
     m = write_manifest(dst, check={k: out[k] for k in ("bit_exact", "small_same", "fast_same")})
     print(f"[repack] wrote {m.name}")

@@ -3,11 +3,13 @@
 from .layers import TritLinear, dequantize_ref
 from .model import convert_model, load, load_model, patch_mlx_lm, patch_mlx_vlm, save_model, to_fast
 from .fuse import fuse_siblings
+from .moe import TritSwitchLinear
 from . import pack, gguf_ternary
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 __all__ = [
     "TritLinear",
+    "TritSwitchLinear",
     "dequantize_ref",
     "convert_model",
     "load",

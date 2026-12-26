@@ -52,6 +52,9 @@ def _verify(src, new, kind):
     import numpy as np
 
     tl = new.inner if kind == "hadamard" else new
+    if kind == "switch":
+        back = tl.to_quantized_switch()
+        return sum(int(mx.sum(getattr(back, a) != getattr(src, a)).item()) for a in ("weight", "scales", "biases"))
     if kind == "bitlinear":
         from . import planar, pack
 
@@ -71,8 +74,9 @@ def _verify(src, new, kind):
 
 
 def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, embeddings=True):
-    """Replace every ternary-exact affine 2-bit QuantizedLinear (and, with
-    embeddings=True, 2-bit QuantizedEmbedding) with the packed layer.
+    """Replace every ternary-exact affine 2-bit QuantizedLinear and
+    QuantizedSwitchLinear (mixture-of-experts layers), and, with
+    embeddings=True, 2-bit QuantizedEmbedding, with the packed layer.
 
     predicate(path, module) -> bool can restrict which layers convert.
     verify=True checks every converted layer bit for bit against its source
@@ -80,6 +84,7 @@ def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, 
     Returns {path: {"group_size": g, ...}} for the converted layers.
     """
     from .layers import TritEmbedding
+    from .moe import TritSwitchLinear, is_switch_linear
 
     converted = {}
     skipped = []
@@ -89,7 +94,8 @@ def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, 
         had = hadamard.is_hadamard_linear(mod)
         bit = type(mod).__name__ == "BitLinear"
         emb = embeddings and isinstance(mod, nn.QuantizedEmbedding)
-        if not (had or bit or emb or isinstance(mod, nn.QuantizedLinear)):
+        switch = is_switch_linear(mod)
+        if not (had or bit or emb or switch or isinstance(mod, nn.QuantizedLinear)):
             continue
         if predicate is not None and not predicate(path, mod):
             continue
@@ -98,6 +104,8 @@ def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, 
                 new, kind = hadamard.from_hadamard_linear(mod), "hadamard"
             elif bit:
                 new, kind = TritLinear.from_bitlinear(mod), "bitlinear"
+            elif switch:
+                new, kind = TritSwitchLinear.from_quantized_switch(mod), "switch"
             elif emb:
                 if getattr(mod, "mode", "affine") != "affine" or mod.bits != 2:
                     raise ValueError("embedding is not affine 2-bit")
@@ -113,6 +121,9 @@ def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, 
             ent["hadamard_block"] = mod.block
         if emb:
             ent["kind"] = "embedding"
+        if switch:
+            # with one scale per row the input width can't be read off the scales
+            ent.update(kind="switch", input_dims=tl.input_dims)
         if verify:
             mx.eval(tl.trits, tl.tscales)
             ent["mismatch"] = _verify(mod, new, kind)
@@ -120,7 +131,9 @@ def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, 
         converted[path] = ent
     if verbose:
         nemb = sum(1 for v in converted.values() if v.get("kind") == "embedding")
-        print(f"[mlx_ternary_pack] converted {len(converted)} layers ({nemb} embeddings), skipped {len(skipped)}")
+        nsw = sum(1 for v in converted.values() if v.get("kind") == "switch")
+        print(f"[mlx_ternary_pack] converted {len(converted)} layers ({nemb} embeddings, {nsw} expert layers), "
+              f"skipped {len(skipped)}")
         if verify:
             bad = sum(v["mismatch"] for v in converted.values())
             print(f"[mlx_ternary_pack] bit-exact check: {bad} mismatching elements over {len(converted)} layers")
@@ -129,8 +142,11 @@ def convert_model(model: nn.Module, predicate=None, verbose=True, verify=False, 
     return converted
 
 
-def save_model(model, src_path, dst_path, converted, group_size=128, shard_gb=5.0):
+def save_model(model, src_path, dst_path, converted, group_size=None, shard_gb=5.0):
     """Save a converted model. Copies tokenizer/config files from src_path."""
+    if group_size is None:  # the usual one; every layer entry names its own
+        sizes = [v.get("group_size", 128) for v in converted.values()] or [128]
+        group_size = max(set(sizes), key=sizes.count)
     if any(type(m).__name__ == "FusedSlice" for _, m in model.named_modules()):
         raise ValueError("save the model before fuse_siblings (fused models are inference-only)")
     src, dst = Path(src_path), Path(dst_path)
@@ -151,6 +167,9 @@ def save_model(model, src_path, dst_path, converted, group_size=128, shard_gb=5.
         "layout": layouts.pop() if len(layouts) == 1 else "mixed",
         "layers": {p: {k: v for k, v in e.items() if k != "mismatch"} for p, e in converted.items()},
     }
+    if cfg.get("model_file"):
+        # The source brings its own model code; our loader builds on that file.
+        cfg["trit"]["base_model_file"] = cfg["model_file"]
     (dst / "config.json").write_text(json.dumps(cfg, indent=2) + "\n")
     weights = dict(tree_flatten(model.parameters()))
     shards, cur, size = [], {}, 0
@@ -192,10 +211,15 @@ def to_fast(model, verbose=False):
     "fast" mode: the download stays small, but in memory the layers run at
     stock 2-bit speed (and use 2-bit memory)."""
     from .layers import TritEmbedding
+    from .moe import TritSwitchLinear
 
     n = 0
     for path, mod in _named_modules(model):
-        if isinstance(mod, TritEmbedding):
+        if isinstance(mod, TritSwitchLinear):
+            _set_module(model, path, mod.to_quantized_switch())
+            mx.eval(model.parameters())  # one expert layer at a time keeps the peak low
+            n += 1
+        elif isinstance(mod, TritEmbedding):
             _set_module(model, path, mod.to_quantized_embedding())
             n += 1
         elif isinstance(mod, TritLinear):
@@ -219,6 +243,13 @@ def install_trit_layers(model, tcfg, weights):
         wpath = f"{path}.inner" if hblock is not None else path
         tr = weights[f"{wpath}.trits"]
         sc = weights[f"{wpath}.tscales"]
+        if ent.get("kind") == "switch":
+            from .moe import TritSwitchLinear
+
+            _set_module(model, path, TritSwitchLinear(
+                ent["input_dims"], tr.shape[1], tr.shape[0], bias=f"{wpath}.bias" in weights, group_size=g,
+                row_scale=sc.shape[2] == 1 and ent["input_dims"] > g, scale_dtype=sc.dtype))
+            continue
         n = tr.shape[0]
         k = sc.shape[1] * g
         if ent.get("kind") == "embedding":
@@ -257,7 +288,10 @@ def load_model(model_path, lazy=False, mode="small", fuse=None, **kw):
 
     model_path = Path(model_path)
     # Installed kit: build the stock mlx-lm model, never the shipped model_file.
-    kw["model_config"] = dict(kw.get("model_config") or {}, model_file=None)
+    # Models mlx-lm does not know (base_model_file) need their own code, which
+    # mlx-lm runs only with trust_remote_code=True.
+    base_file = json.loads((model_path / "config.json").read_text()).get("trit", {}).get("base_model_file")
+    kw["model_config"] = dict(kw.get("model_config") or {}, model_file=base_file)
     model, config = lm_utils.load_model(model_path, lazy=True, strict=False, **kw)
     weights = {}
     for wf in sorted(glob.glob(str(model_path / "model*.safetensors"))):
@@ -283,12 +317,12 @@ def load_model(model_path, lazy=False, mode="small", fuse=None, **kw):
     return model, config
 
 
-def load(model_path, tokenizer_config=None, lazy=False, mode="small"):
+def load(model_path, tokenizer_config=None, lazy=False, mode="small", **kw):
     """Like mlx_lm.load(): returns (model, tokenizer)."""
     from mlx_lm import utils as lm_utils
 
     model_path = Path(model_path)
-    model, config = load_model(model_path, lazy=lazy, mode=mode)
+    model, config = load_model(model_path, lazy=lazy, mode=mode, **kw)
     tok = lm_utils.load_tokenizer(
         model_path, tokenizer_config or {}, eos_token_ids=config.get("eos_token_id")
     )

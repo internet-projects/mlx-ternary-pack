@@ -58,3 +58,18 @@ def test_ptq1_0_layout():
     blocks[:, 26:28] = np.full((5, 1), 0.25, np.float16).view(np.uint8)
     tr, sc, qk = gt.decode_tensor(blocks, 128, "PTQ1_0")
     assert qk == 128 and (tr == t - 1).all() and (sc == 0.25).all()
+
+
+def test_pq2_0():
+    # block_pq2_0 = fp16 scale, then 128 codes of 2 bits (code = trit + 1), lowest bits first
+    rng = np.random.default_rng(7)
+    t = rng.integers(-1, 2, size=(6, 128), dtype=np.int8)
+    d = (rng.random(6) + 0.1).astype(np.float16)
+    q = (t + 1).astype(np.uint8).reshape(6, 32, 4)
+    qs = (q << np.arange(0, 8, 2, dtype=np.uint8)).sum(-1).astype(np.uint8)
+    blocks = np.concatenate([d.reshape(-1, 1).view(np.uint8), qs], axis=1)
+    tr, sc, qk = gt.decode_tensor(blocks, 256, "PQ2_0")
+    assert qk == 128 and np.array_equal(tr, t.reshape(3, 256)) and np.array_equal(sc, d.reshape(3, 2))
+    blocks[2, 5] |= 3
+    with pytest.raises(ValueError):
+        gt.decode_tensor(blocks, 256, "PQ2_0")

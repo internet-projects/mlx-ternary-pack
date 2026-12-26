@@ -1,18 +1,21 @@
 # mlx-ternary-pack
 
-Ternary models in **1.75 bits per weight** on Apple silicon, with MLX and Metal.
+Ternary models in **1.75 bits per weight** on Apple silicon, with MLX and Metal,
+dense and mixture-of-experts.
 
 Ternary models (every weight is -1, 0 or +1 times a per-group scale, e.g.
-PrismML Bonsai, Microsoft BitNet b1.58, Loyal-6GB) are shipped for MLX as
+PrismML Bonsai, Microsoft BitNet b1.58, Loyal-6GB, DeepGrove Maple) are shipped for MLX as
 2-bit codes, which wastes a quarter of the memory. mlx-ternary-pack stores 5
 weights per byte (3^5 = 243 fits in 256) and runs the matrix products
 straight from that layout with Metal kernels compiled at run time. No
 toolchain needed, stock MLX.
 
 * **Lossless**: repacking a ternary 2-bit MLX build gives the exact same
-  weights. Greedy output matches the original token for token.
+  weights, checked bit for bit. `fast` gives the original's output token for
+  token. `small` adds the numbers up in another order, so in a long answer it
+  can pick the other word where two are practically tied.
 * **Smaller**: packed layers shrink by 22% against MLX 2-bit (1.75 instead of
-  2.25 bits per weight). Whole downloads shrink by 6-22%, depending on how much
+  2.25 bits per weight). Whole downloads shrink by 6-23%, depending on how much
   of the model is not ternary (Ternary Bonsai 8B: 2.30 -> 1.79 GB; Ternary
   Bonsai 2.5 27B with its vision tower: 8.60 -> 7.00 GB; BitNet b1.58 2B:
   1.18 -> 1.11 GB). Per-model numbers are in the table below.
@@ -20,6 +23,12 @@ toolchain needed, stock MLX.
   of `fast` decode speed depending on the model); `fast` unpacks to stock MLX
   2-bit at load (stock speed, 2-bit memory). Same files for both.
 * **Text and vision**: through mlx-lm, and through mlx-vlm for image input.
+* **Mixture of experts** (new in 0.2): expert layers run from the packed
+  weights too, with their own Metal kernel. Nota AI's ternary Nemotron 3.5
+  Lightning 30B-A3B: 10.24 -> 7.86 GB, 214 tok/s. See
+  [below](#mixture-of-experts).
+
+What changed in each version: [CHANGELOG](CHANGELOG.md).
 
 ## Install
 
@@ -76,7 +85,8 @@ packed by an older version; `repack` adds it by default.
 mlx-ternary-pack repack prism-ml/Ternary-Bonsai-2-9B-mlx-2bit ./Ternary-Bonsai-2-9B-mlx-1.75bit
 ```
 
-Works on ternary 2-bit `QuantizedLinear` layers and token embeddings
+Works on ternary 2-bit `QuantizedLinear` layers, expert layers
+(`QuantizedSwitchLinear`) and token embeddings
 (`QuantizedEmbedding`, also when tied to the output head), PrismML
 Hadamard-rotated layers (`prism_hadamard_qwen35`) and mlx-lm `BitLinear`
 (BitNet). Other tensors (non-ternary embeddings or heads, vision tower, MTP
@@ -86,6 +96,13 @@ head) are copied unchanged. The tool:
   scales, biases) and stops on any difference;
 * writes `trit-manifest.json` with a SHA-256 for every file and every tensor;
 * reloads the result and checks that the first greedy tokens match the source.
+
+A model that brings its own mlx-lm model file (an architecture mlx-lm does not
+have) needs your consent to run that code, and says which extra tensors to keep:
+
+```bash
+mlx-ternary-pack repack SRC DST --trust-remote-code --extra "lm_head_flash*"
+```
 
 Check a download (or a local folder) against its manifest:
 
@@ -100,7 +117,7 @@ mlx-ternary-pack verify netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit
 | Loyal-6GB (Qwen3.8 27B, ternary) | 49.4-50.5 tok/s | 46.5-47.0 tok/s | 48.7-49.6 tok/s |
 | BitNet b1.58 2B-4T (vs stock mlx-lm BitLinear) | 252 tok/s | 271 tok/s | 272-276 tok/s |
 
-The published repacks, all in our
+The published repacks, in our
 [1.75-bit Ternary MLX collection](https://huggingface.co/collections/netprojects/175-bit-ternary-mlx-6b280f204ebe9eb3b7331397)
 (short check: plain mlx-lm 0.32.2 with the shipped model file, 32 greedy
 tokens, one run each, so expect a few percent of noise):
@@ -118,14 +135,43 @@ tokens, one run each, so expect a few percent of noise):
 | [Ternary-Bonsai-2.5-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) | 47 tok/s | 47 tok/s |
 | [Loyal-6GB-MLX-1.75bit](https://huggingface.co/netprojects/Loyal-6GB-MLX-1.75bit) | 8.34 -> 6.82 GB (-18%) | 49 tok/s | 52 tok/s |
 | [BitNet-b1.58-2B-4T-MLX-1.75bit](https://huggingface.co/netprojects/BitNet-b1.58-2B-4T-MLX-1.75bit) | 1.18 -> 1.11 GB (-6%) | 270 tok/s | 289 tok/s |
+| [Swift-Bonsai-2-27B-MLX-1.75bit](https://huggingface.co/netprojects/Swift-Bonsai-2-27B-MLX-1.75bit) (MLX 0.33, after a 2,048-token prompt) | 8.60 -> 7.00 GB (-19%) | 43 tok/s | 44 tok/s |
 
-The Bonsai 2 and 2.5 sizes include their vision towers. BitNet's own
+The mixture-of-experts models have [their own table](#mixture-of-experts).
+
+The Bonsai 2, Bonsai 2.5 and Swift sizes include their vision towers. BitNet's own
 checkpoint already stores 2 bits per weight with one scale per tensor, so its
 packed layers shrink by 12% rather than 22%.
 
 Small mode is limited by arithmetic, not memory bandwidth (5 weights per byte
 need more work to unpack than 4). Prefill turns the packed weights into stock
 2-bit on the fly and uses MLX's matrix kernels.
+
+## Mixture of experts
+
+In a mixture-of-experts model each token uses a few experts out of many, so the
+expert layers are read a few small matrices at a time. The packed form of
+mlx-lm's `QuantizedSwitchLinear` is `TritSwitchLinear`:
+
+* **Decode**: a Metal kernel multiplies each (token, expert) pair straight from
+  the packed weights.
+* **Prefill**: with many pairs, the layer is unpacked to stock 2-bit on the fly
+  and MLX's own `gather_qmm` does the product. `TRIT_MOE_MAXPAIRS` sets the
+  switch point (384 pairs by default).
+
+MacBook Pro M5 Max, MLX 0.33, plain mlx-lm 0.32.2 with the shipped model file,
+greedy decode after a 2,048-token prompt, median of three runs:
+
+| model | download, 2-bit -> packed | stock 2-bit | small | fast |
+|---|---|---|---|---|
+| [Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1.9bit](https://huggingface.co/netprojects/Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1.9bit) | 10.24 -> 7.86 GB (-23%) | 65 tok/s, 10.2 GB | 214 tok/s, 7.9 GB | 64 tok/s, 10.2 GB |
+| [Maple-Preview-MLX-1.64bit](https://huggingface.co/netprojects/Maple-Preview-MLX-1.64bit) | 5.31 -> 4.40 GB (-17%) | 363 tok/s, 5.9 GB | 309 tok/s, 4.4 GB | 363 tok/s, 5.9 GB |
+
+(GB in the speed columns: memory for the weights.) The large difference on
+Nemotron is not a general gain of packed weights over 2-bit. That model stores
+its scales in another 16-bit format than it computes in, and stock MLX converts
+the scales of all 128 experts at every step; our kernel reads only the experts
+it needs. Use `small` for this model.
 
 ## Format
 
@@ -135,7 +181,9 @@ out "planar" (24 body bytes whose 5 digits map to 5 contiguous runs of
 inputs, then 2 tail bytes) so a kernel lane reads 4 bytes and 5 aligned
 vectors of activations. One fp16 scale per group (optional per-group bias).
 G = 128: 1.625 bits of codes + 0.125 of scale = **1.75 bpw** (MLX 2-bit
-g128 with scale and bias: 2.25). The `config.json` of a packed model has a
+g128 with scale and bias: 2.25). Models trained with groups of 64 come out at
+**1.875 bpw** (2-bit: 2.5), and models with one scale per output row, such as
+Maple, at **1.64 bpw**. The `config.json` of a packed model has a
 `"trit"` section listing the packed layers.
 
 ## Tests
