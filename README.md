@@ -100,22 +100,24 @@ mlx-ternary-pack verify netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit
 | Loyal-6GB (Qwen3.8 27B, ternary) | 49.4-50.5 tok/s | 46.5-47.0 tok/s | 48.7-49.6 tok/s |
 | BitNet b1.58 2B-4T (vs stock mlx-lm BitLinear) | 252 tok/s | 271 tok/s | 272-276 tok/s |
 
-All 11 published repacks, short check (plain mlx-lm 0.32.2 with the shipped
-model file, 32 greedy tokens, one run each, so expect a few percent of noise):
+The published repacks, all in our
+[1.75-bit Ternary MLX collection](https://huggingface.co/collections/netprojects/175-bit-ternary-mlx-6b280f204ebe9eb3b7331397)
+(short check: plain mlx-lm 0.32.2 with the shipped model file, 32 greedy
+tokens, one run each, so expect a few percent of noise):
 
-| repo (netprojects/...) | download, 2-bit -> 1.75-bit | small | fast |
+| model | download, 2-bit -> 1.75-bit | small | fast |
 |---|---|---|---|
-| Ternary-Bonsai-1.7B-mlx-1.75bit | 0.48 -> 0.38 GB (-22%) | 397 tok/s | 478 tok/s |
-| Ternary-Bonsai-4B-mlx-1.75bit | 1.13 -> 0.88 GB (-22%) | 262 tok/s | 288 tok/s |
-| Ternary-Bonsai-8B-mlx-1.75bit | 2.30 -> 1.79 GB (-22%) | 182 tok/s | 191 tok/s |
-| Ternary-Bonsai-27B-mlx-1.75bit | 8.49 -> 6.83 GB (-20%) | 55 tok/s | 60 tok/s |
-| Ternary-Bonsai-2-2B-mlx-1.75bit | 1.20 -> 1.11 GB (-7%) | 347 tok/s | 333 tok/s |
-| Ternary-Bonsai-2-4B-mlx-1.75bit | 1.87 -> 1.65 GB (-12%) | 215 tok/s | 209 tok/s |
-| Ternary-Bonsai-2-9B-mlx-1.75bit | 3.46 -> 2.97 GB (-14%) | 149 tok/s | 140 tok/s |
-| Ternary-Bonsai-2-27B-mlx-1.75bit | 8.60 -> 7.00 GB (-19%) | 48 tok/s | 47 tok/s |
-| Ternary-Bonsai-2.5-27B-mlx-1.75bit | 8.60 -> 7.00 GB (-19%) | 47 tok/s | 47 tok/s |
-| Loyal-6GB-MLX-1.75bit | 8.34 -> 6.82 GB (-18%) | 49 tok/s | 52 tok/s |
-| BitNet-b1.58-2B-4T-MLX-1.75bit | 1.18 -> 1.11 GB (-6%) | 270 tok/s | 289 tok/s |
+| [Ternary-Bonsai-1.7B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-1.7B-mlx-1.75bit) | 0.48 -> 0.38 GB (-22%) | 397 tok/s | 478 tok/s |
+| [Ternary-Bonsai-4B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-4B-mlx-1.75bit) | 1.13 -> 0.88 GB (-22%) | 262 tok/s | 288 tok/s |
+| [Ternary-Bonsai-8B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-8B-mlx-1.75bit) | 2.30 -> 1.79 GB (-22%) | 182 tok/s | 191 tok/s |
+| [Ternary-Bonsai-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-27B-mlx-1.75bit) | 8.49 -> 6.83 GB (-20%) | 55 tok/s | 60 tok/s |
+| [Ternary-Bonsai-2-2B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-2B-mlx-1.75bit) | 1.20 -> 1.11 GB (-7%) | 347 tok/s | 333 tok/s |
+| [Ternary-Bonsai-2-4B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-4B-mlx-1.75bit) | 1.87 -> 1.65 GB (-12%) | 215 tok/s | 209 tok/s |
+| [Ternary-Bonsai-2-9B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-9B-mlx-1.75bit) | 3.46 -> 2.97 GB (-14%) | 149 tok/s | 140 tok/s |
+| [Ternary-Bonsai-2-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) | 48 tok/s | 47 tok/s |
+| [Ternary-Bonsai-2.5-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) | 47 tok/s | 47 tok/s |
+| [Loyal-6GB-MLX-1.75bit](https://huggingface.co/netprojects/Loyal-6GB-MLX-1.75bit) | 8.34 -> 6.82 GB (-18%) | 49 tok/s | 52 tok/s |
+| [BitNet-b1.58-2B-4T-MLX-1.75bit](https://huggingface.co/netprojects/BitNet-b1.58-2B-4T-MLX-1.75bit) | 1.18 -> 1.11 GB (-6%) | 270 tok/s | 289 tok/s |
 
 The Bonsai 2 and 2.5 sizes include their vision towers. BitNet's own
 checkpoint already stores 2 bits per weight with one scale per tensor, so its
