@@ -142,6 +142,11 @@ g128 with scale and bias: 2.25). The `config.json` of a packed model has a
 pip install -e ".[test]" && pytest
 ```
 
+## Not a ternary model?
+
+For models with normal weights, see [LayerFit](https://github.com/internet-projects/layerfit),
+our recipe for compressing them for MLX and GGUF, down to 1.75 bits per weight.
+
 ## Related work
 
 * [inductiveML/ternel](https://github.com/inductiveML/ternel) packs Ternary
