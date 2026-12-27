@@ -1,0 +1,1 @@
+{"path": "Ternary-Bonsai-27B-mlx-1.75bit", "mode": "small", "step": 2048, "weights": 5.91, "load_active": 5.91, "load_peak": 5.91, "load_foot": [6.44, 6.53], "prompt": 8192, "generated": 200, "active": 5.91, "peak": 9.35, "cache": 0.81, "foot": [7.16, 10.61], "prompt_tps": 1047.4, "decode_tps": 46.4}

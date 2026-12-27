@@ -1,0 +1,5 @@
+[model] Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1014 {'experts': 46, 'dense': 116} {'rows': 2, 'simdgroups': 4, 'blocks': 2} 27.4 GB held
+[decode] nemotron mlx2     65.1 tok/s [64.9, 65.1], first 128 tokens as mlx2
+[decode] nemotron mlx2 f32 198.9 tok/s [198.8, 199.2], first 128 tokens as mlx2
+[decode] nemotron p5       214.1 tok/s [212.6, 214.6], first 128 tokens as mlx2
+[decode] nemotron bitcos   170.9 tok/s [170.6, 170.9], first 128 tokens as mlx2

@@ -1,0 +1,4 @@
+[model] bonsai2-9b stock: 128 tokens, decode 127.8 [127.8, 127.9], prompt 2145 (2500 tokens), load peak 2.55, run peak 5.87, footprint 7.16 GB, first 128 tokens as stock, same top token 256/256
+[model] bonsai2-9b small, table: 128 tokens, decode 139.1 [139.0, 139.1], prompt 2124 (2500 tokens), load peak 2.05, run peak 3.91, footprint 5.18 GB, first 128 tokens as stock, same top token 256/256
+[model] bonsai2-9b small: 128 tokens, decode 145.0 [145.0, 145.0], prompt 2041 (2500 tokens), load peak 2.05, run peak 3.91, footprint 5.13 GB, first 128 tokens as stock, same top token 256/256
+[model] bonsai2-9b fast: 128 tokens, decode 158.1 [157.9, 158.2], prompt 2317 (2500 tokens), load peak 2.43, run peak 5.75, footprint 6.82 GB, first 128 tokens as stock, same top token 256/256

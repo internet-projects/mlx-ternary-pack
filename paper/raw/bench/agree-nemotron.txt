@@ -1,0 +1,9 @@
+control {'tokens': 4096, 'same_top1': 4063, 'top1_pct': 99.194, 'max_logit_diff': 2.1284, 'mean_logit_diff': 0.03162, 'largest_source_gap_where_different': 0.8508}
+[mlx_ternary_pack] converted 162 layers (0 embeddings, 46 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 162 layers
+[mlx_ternary_pack]   skip lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip backbone.embeddings: embedding is not affine 2-bit
+zeros {'weights': 30864433152, 'zeros': 9599320128, 'fraction': 0.311016, 'bitcos_code_bits': 1.689}
+small {'tokens': 4096, 'same_top1': 4096, 'top1_pct': 100.0, 'max_logit_diff': 0.0, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+fast {'tokens': 1024, 'same_top1': 1024, 'top1_pct': 100.0, 'max_logit_diff': 0.0, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+RESULT {"name": "nemotron", "mlx": "0.33.0", "control_stock_512": {"tokens": 4096, "same_top1": 4063, "top1_pct": 99.194, "max_logit_diff": 2.1284, "mean_logit_diff": 0.03162, "largest_source_gap_where_different": 0.8508}, "packed_layers": 162, "zeros": {"weights": 30864433152, "zeros": 9599320128, "fraction": 0.311016, "bitcos_code_bits": 1.689}, "small": {"tokens": 4096, "same_top1": 4096, "top1_pct": 100.0, "max_logit_diff": 0.0, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "fast": {"tokens": 1024, "same_top1": 1024, "top1_pct": 100.0, "max_logit_diff": 0.0, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "peak_gb": 17.41}

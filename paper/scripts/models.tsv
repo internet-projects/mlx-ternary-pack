@@ -1,0 +1,17 @@
+# name	folder under $MODELS	Hugging Face repository	revision
+bonsai-1.7b	Ternary-Bonsai-1.7B-mlx-2bit	prism-ml/Ternary-Bonsai-1.7B-mlx-2bit	5f3e306330f636cfc6c6241b4850fae6711c5985
+bonsai-4b	Ternary-Bonsai-4B-mlx-2bit	prism-ml/Ternary-Bonsai-4B-mlx-2bit	e1374ad6bf9b1b56afd743936b8faa33c409a75f
+bonsai-8b	Ternary-Bonsai-8B-mlx-2bit	prism-ml/Ternary-Bonsai-8B-mlx-2bit	9260b24298e4211e804663e9f519962cf59f34be
+bonsai-27b	Ternary-Bonsai-27B-mlx-2bit	prism-ml/Ternary-Bonsai-27B-mlx-2bit	70f75f3ad081ab840a42f3304c02c27e7f89bfb7
+bonsai2-2b	Ternary-Bonsai-2-2B-mlx-2bit	prism-ml/Ternary-Bonsai-2-2B-mlx-2bit	1c6cbae21f8c38830ce337972b46fdae7b18eaaa
+bonsai2-4b	Ternary-Bonsai-2-4B-mlx-2bit	prism-ml/Ternary-Bonsai-2-4B-mlx-2bit	dff2caaa23fa8706164c44c10f1b58feb405f76a
+bonsai2-9b	Ternary-Bonsai-2-9B-mlx-2bit	prism-ml/Ternary-Bonsai-2-9B-mlx-2bit	f4e28a59531731c41b6dfac88cf271bd58f0a287
+bonsai2-27b	Ternary-Bonsai-2-27B-mlx-2bit	prism-ml/Ternary-Bonsai-2-27B-mlx-2bit	24b5937a4a104a44f790b6ccbd0c79b6fabd4299
+bonsai2.5-27b	Ternary-Bonsai-2.5-27B-mlx-2bit	prism-ml/Ternary-Bonsai-2.5-27B-mlx-2bit	aa432fd0e17612f6684e728d4d3c42b6656bcabb
+bitnet-2b4t	bitnet-b1.58-2B-4T	microsoft/bitnet-b1.58-2B-4T	04c3b9ad9361b824064a1f25ea60a8be9599b127
+loyal	Loyal-6GB-MLX	netprojects/Loyal-6GB-MLX	a633dff5648ee6d9a0910163767f9a7089871d10
+swift	swift-mlx-2bit	ukisai/Swift-Bonsai-2-GGUF	cfe7caff625e13123f5e8a441a762675af0d89ff
+maple	maple-preview-2bit-mlx	deepgrove/maple-preview-2bit-mlx	e8be321fb325c40beb7b621bd98e8e57a324ec42
+nemotron	Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1014	nota-ai/Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1014	85889ce1c6c89bc6c999e28cf01c2dce0d0c4ef4
+ternel	Ternary-Bonsai-27B-mlx-lossless-1.75bpw	inductiveML/Ternary-Bonsai-27B-mlx-lossless-1.75bpw	2aec25cc51a1ddfef6e3c61e07ccb17399e1d43d
+gguf	Ternary-Bonsai-2.5-27B-gguf	prism-ml/Ternary-Bonsai-2.5-27B-gguf	28a7093cc25bc151cc2b284c5570f12ce343fdcf

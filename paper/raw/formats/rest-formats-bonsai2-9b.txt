@@ -1,0 +1,7 @@
+[check] FP32 inputs 36/36 pass
+[model] {'model': 'Ternary-Bonsai-2-9B-mlx-2bit', 'mlx': '0.33.0', 'layers': 201, 'ternary_weights': 7929331712, 'gen': 128, 'zeros': 0.32752166277389305, 'bits': {'bp2': 2.125, 'bitcos': 1.8076601429485006, 'fp5': 1.75}}
+[decode] mlx2    144.7 tok/s [144.6, 144.7] 1.00x, first 128 tokens as mlx2
+[decode] p5      145.4 tok/s [144.9, 145.5] 1.00x, first 128 tokens as mlx2
+[decode] fp5     154.1 tok/s [154.0, 154.3] 1.06x, first 128 tokens as mlx2
+[decode] bp2     161.6 tok/s [161.4, 161.7] 1.12x, first 128 tokens as mlx2
+[decode] bitcos  107.2 tok/s [107.1, 107.3] 0.74x, first 128 tokens as mlx2

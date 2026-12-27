@@ -1,0 +1,9 @@
+control {'tokens': 4096, 'same_top1': 4091, 'top1_pct': 99.878, 'max_logit_diff': 0.2305, 'mean_logit_diff': 0.00257, 'largest_source_gap_where_different': 0.0156}
+[mlx_ternary_pack] converted 400 layers (0 embeddings, 0 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 400 layers
+[mlx_ternary_pack]   skip language_model.lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip language_model.model.embed_tokens: embedding is not affine 2-bit
+zeros {'weights': 24326963200, 'zeros': 7982284800, 'fraction': 0.328125, 'bitcos_code_bits': 1.6719}
+small {'tokens': 4096, 'same_top1': 4092, 'top1_pct': 99.902, 'max_logit_diff': 0.2422, 'mean_logit_diff': 0.00254, 'largest_source_gap_where_different': 0.0312}
+fast {'tokens': 1024, 'same_top1': 1024, 'top1_pct': 100.0, 'max_logit_diff': 0.0, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+RESULT {"name": "loyal", "mlx": "0.33.0", "control_stock_512": {"tokens": 4096, "same_top1": 4091, "top1_pct": 99.878, "max_logit_diff": 0.2305, "mean_logit_diff": 0.00257, "largest_source_gap_where_different": 0.0156}, "packed_layers": 400, "zeros": {"weights": 24326963200, "zeros": 7982284800, "fraction": 0.328125, "bitcos_code_bits": 1.6719}, "small": {"tokens": 4096, "same_top1": 4092, "top1_pct": 99.902, "max_logit_diff": 0.2422, "mean_logit_diff": 0.00254, "largest_source_gap_where_different": 0.0312}, "fast": {"tokens": 1024, "same_top1": 1024, "top1_pct": 100.0, "max_logit_diff": 0.0, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "peak_gb": 13.3}

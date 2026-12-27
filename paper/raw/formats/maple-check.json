@@ -1,0 +1,76 @@
+{
+ "bf16 experts 1/512": {
+  "tokens_with_any_change_pct": 99.1,
+  "token_layer_pairs_changed_pct": 38.27
+ },
+ "bf16 1 against 512": {
+  "same_top1_pct": 89.01,
+  "max_diff": 15.5,
+  "median_diff": 1.7734,
+  "by_position_128": [
+   85.5,
+   89.8,
+   92.2,
+   88.5
+  ]
+ },
+ "bf16 2 against 512": {
+  "same_top1_pct": 90.72,
+  "max_diff": 14.562,
+  "median_diff": 1.75,
+  "by_position_128": [
+   89.3,
+   91.6,
+   91.4,
+   90.6
+  ]
+ },
+ "bf16 1 against 2": {
+  "same_top1_pct": 91.16,
+  "max_diff": 14.438,
+  "median_diff": 1.6836,
+  "by_position_128": [
+   90.8,
+   93.2,
+   92.2,
+   88.5
+  ]
+ },
+ "fp32 experts 1/512": {
+  "tokens_with_any_change_pct": 94.5,
+  "token_layer_pairs_changed_pct": 32.53
+ },
+ "fp32 1 against 512": {
+  "same_top1_pct": 91.85,
+  "max_diff": 15.036,
+  "median_diff": 1.5137,
+  "by_position_128": [
+   91.4,
+   94.9,
+   90.8,
+   90.2
+  ]
+ },
+ "bf16 against fp32, 512": {
+  "same_top1_pct": 89.99,
+  "max_diff": 16.333,
+  "median_diff": 1.7672,
+  "by_position_128": [
+   90.2,
+   90.6,
+   91.6,
+   87.5
+  ]
+ },
+ "bf16 against fp32, 1": {
+  "same_top1_pct": 89.84,
+  "max_diff": 15.049,
+  "median_diff": 1.7336,
+  "by_position_128": [
+   88.7,
+   91.2,
+   90.2,
+   89.3
+  ]
+ }
+}

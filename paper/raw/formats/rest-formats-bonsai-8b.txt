@@ -1,0 +1,6 @@
+[model] {'model': 'Ternary-Bonsai-8B-mlx-2bit', 'mlx': '0.33.0', 'layers': 253, 'ternary_weights': 7567003648, 'gen': 128, 'zeros': 0.3773473802612339, 'bits': {'bp2': 2.125, 'bitcos': 1.757396753933744, 'fp5': 1.75}}
+[decode] mlx2    180.9 tok/s [180.8, 180.9] 1.00x, first 128 tokens as mlx2
+[decode] p5      172.9 tok/s [172.7, 173.0] 0.96x, first 128 tokens as mlx2
+[decode] fp5     179.3 tok/s [179.1, 179.4] 0.99x, first 128 tokens as mlx2
+[decode] bp2     196.2 tok/s [195.8, 196.7] 1.08x, first 128 tokens as mlx2
+[decode] bitcos  141.8 tok/s [141.6, 142.0] 0.78x, first 128 tokens as mlx2

@@ -1,0 +1,7 @@
+[mlx_ternary_pack] converted 400 layers (0 embeddings, 0 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 400 layers
+[mlx_ternary_pack]   skip language_model.lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip language_model.model.embed_tokens: embedding is not affine 2-bit
+[types] loyal no cast needed exact True, 400 packed layers, 15.2 GB held
+[decode] loyal fair2  49.8 tok/s [49.7, 49.8], prompt 939 [938, 941], first 200 tokens the same
+[decode] loyal small  45.8 tok/s [45.8, 46.0], prompt 931 [927, 938], first 200 tokens the same

@@ -1,0 +1,5 @@
+[mlx_ternary_pack] converted 400 layers (0 embeddings, 0 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 400 layers
+[mlx_ternary_pack]   skip language_model.lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip language_model.model.embed_tokens: embedding is not affine 2-bit
+RESULT {"name": "loyal", "mode": "fast", "mlx": "0.33.0", "layers_changed": 400, "weights_gb": 8.34, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 951.7, "decode": 49.8, "decode_min": 49.0, "decode_max": 49.8, "peak_gb": 11.74}

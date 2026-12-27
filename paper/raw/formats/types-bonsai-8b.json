@@ -1,0 +1,1 @@
+{"name": "bonsai-8b", "mlx": "0.33.0", "types": {"scales float16, activations float16": 253}, "cast": 0, "reps": 3}

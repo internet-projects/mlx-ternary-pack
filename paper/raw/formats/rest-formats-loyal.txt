@@ -1,0 +1,6 @@
+[model] {'model': 'Loyal-6GB-MLX', 'mlx': '0.33.0', 'layers': 400, 'ternary_weights': 24326963200, 'gen': 128, 'zeros': 0.328125, 'bits': {'bp2': 2.125, 'bitcos': 1.8043539744410022, 'fp5': 1.75}}
+[decode] mlx2    51.1 tok/s [51.1, 51.2] 1.00x, first 128 tokens as mlx2
+[decode] p5      46.5 tok/s [46.4, 46.5] 0.91x, first 128 tokens as mlx2
+[decode] fp5     47.6 tok/s [47.5, 47.6] 0.93x, first 128 tokens as mlx2
+[decode] bp2     52.8 tok/s [52.8, 52.9] 1.03x, first 128 tokens as mlx2
+[decode] bitcos  41.7 tok/s [41.6, 41.7] 0.82x, first 128 tokens as mlx2

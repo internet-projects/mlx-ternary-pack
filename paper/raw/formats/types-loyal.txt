@@ -1,0 +1,1 @@
+[types] loyal {'scales float16, activations float16': 401} 0 layers to cast

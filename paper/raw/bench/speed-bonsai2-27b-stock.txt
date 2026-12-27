@@ -1,0 +1,1 @@
+RESULT {"name": "bonsai2-27b", "mode": "stock", "mlx": "0.33.0", "layers_changed": 0, "weights_gb": 7.67, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 602.6, "decode": 43.5, "decode_min": 42.6, "decode_max": 43.9, "peak_gb": 13.98}

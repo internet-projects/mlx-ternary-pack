@@ -1,0 +1,19 @@
+RESULT {"path": "Ternary-Bonsai-27B-mlx-2bit", "mode": "", "step": 2048, "weights": 7.57, "load_active": 7.57, "load_peak": 7.57, "load_foot": [7.91, 8.2], "prompt": 8192, "generated": 200, "active": 7.57, "peak": 11.11, "cache": 0.89, "foot": [8.95, 12.13], "prompt_tps": 1056.9, "decode_tps": 52.4}
+       13.27 real         2.49 user         2.08 sys
+          8220540928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              511709  page reclaims
+                   4  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+               42696  involuntary context switches
+         50462267687  instructions retired
+         18603481834  cycles elapsed
+         12125182336  peak memory footprint

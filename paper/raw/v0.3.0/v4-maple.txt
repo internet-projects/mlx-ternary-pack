@@ -1,0 +1,4 @@
+[model] maple stock: 128 tokens, decode 362.0 [360.9, 363.6], prompt 10445 (2580 tokens), load peak 5.88, run peak 7.32, footprint 7.85 GB, first 128 tokens as stock, same top token 256/256
+[model] maple small, table: 128 tokens, decode 320.6 [317.6, 321.1], prompt 7153 (2580 tokens), load peak 4.39, run peak 5.60, footprint 6.12 GB, first 16 tokens as stock, same top token 251/256
+[model] maple small: 128 tokens, decode 314.4 [314.0, 315.9], prompt 7040 (2580 tokens), load peak 4.39, run peak 5.60, footprint 6.12 GB, first 16 tokens as stock, same top token 247/256
+[model] maple fast: 128 tokens, decode 352.2 [348.0, 352.4], prompt 12592 (2580 tokens), load peak 5.31, run peak 6.80, footprint 7.32 GB, first 10 tokens as stock, same top token 250/256

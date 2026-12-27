@@ -1,0 +1,36 @@
+{
+ "name": "bonsai2-4b",
+ "mlx": "0.33.0",
+ "control_stock_512": {
+  "tokens": 4096,
+  "same_top1": 4095,
+  "top1_pct": 99.976,
+  "max_logit_diff": 0.2866,
+  "mean_logit_diff": 0.00134,
+  "largest_source_gap_where_different": 0.0038
+ },
+ "packed_layers": 200,
+ "zeros": {
+  "weights": 3565158400,
+  "zeros": 1124611515,
+  "fraction": 0.315445,
+  "bitcos_code_bits": 1.6846
+ },
+ "small": {
+  "tokens": 4096,
+  "same_top1": 4096,
+  "top1_pct": 100.0,
+  "max_logit_diff": 0.0001,
+  "mean_logit_diff": 0.0,
+  "largest_source_gap_where_different": 0
+ },
+ "fast": {
+  "tokens": 1024,
+  "same_top1": 1024,
+  "top1_pct": 100.0,
+  "max_logit_diff": 0.0,
+  "mean_logit_diff": 0.0,
+  "largest_source_gap_where_different": 0
+ },
+ "peak_gb": 4.09
+}

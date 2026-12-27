@@ -1,0 +1,7 @@
+configuration_utils.py:732: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[mlx_ternary_pack] converted 96 layers (0 embeddings, 48 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 96 layers
+[mlx_ternary_pack]   skip lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip model.word_embeddings: embedding is not affine 2-bit
+RESULT {"name": "maple", "mode": "fast", "mlx": "0.33.0", "layers_changed": 96, "weights_gb": 5.88, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 13487.8, "decode": 362.4, "decode_min": 362.1, "decode_max": 362.6, "peak_gb": 7.26}

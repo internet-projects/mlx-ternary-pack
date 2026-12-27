@@ -1,0 +1,1 @@
+RESULT {"name": "bonsai-1.7b", "mode": "stock", "mlx": "0.33.0", "layers_changed": 0, "weights_gb": 0.48, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 15784.0, "decode": 391.8, "decode_min": 391.5, "decode_max": 391.9, "peak_gb": 1.43}

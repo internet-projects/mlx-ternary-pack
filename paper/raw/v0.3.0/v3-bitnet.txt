@@ -1,0 +1,4 @@
+[model] bitnet stock: 128 tokens, decode 250.5 [250.5, 250.8], prompt 8444 (2496 tokens), load peak 1.25, run peak 2.18, footprint 2.97 GB, first 128 tokens as stock, same top token 256/256
+[model] bitnet small, table: 128 tokens, decode 247.3 [247.3, 247.4], prompt 8959 (2496 tokens), load peak 1.12, run peak 2.09, footprint 2.78 GB, first 88 tokens as stock, same top token 254/256
+[model] bitnet small: 128 tokens, decode 243.7 [243.7, 243.8], prompt 8869 (2496 tokens), load peak 1.12, run peak 2.09, footprint 2.78 GB, first 128 tokens as stock, same top token 254/256
+[model] bitnet fast: 128 tokens, decode 266.8 [266.3, 267.0], prompt 8967 (2496 tokens), load peak 1.21, run peak 2.14, footprint 2.94 GB, first 128 tokens as stock, same top token 254/256

@@ -1,0 +1,4 @@
+[types] swift {'scales float16, activations float32': 401} 401 layers to cast
+[decode] swift published 40.8 tok/s [40.7, 40.9], prompt 571 [571, 575]
+[decode] swift cast      44.6 tok/s [44.5, 44.7], prompt 575 [572, 581]
+[model] swift: first 200 of 200 tokens the same, scales exact after the cast: True, 0.8 GB more

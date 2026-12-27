@@ -1,0 +1,4 @@
+[model] loyal stock: 128 tokens, decode 49.5 [49.5, 49.5], prompt 976 (2542 tokens), load peak 8.34, run peak 11.75, footprint 13.05 GB, first 128 tokens as stock, same top token 256/256
+[model] loyal small, table: 128 tokens, decode 45.9 [45.8, 45.9], prompt 931 (2542 tokens), load peak 6.82, run peak 8.61, footprint 9.48 GB, first 128 tokens as stock, same top token 256/256
+[model] loyal small: 128 tokens, decode 45.7 [45.7, 45.8], prompt 950 (2542 tokens), load peak 6.82, run peak 8.61, footprint 9.50 GB, first 128 tokens as stock, same top token 256/256
+[model] loyal fast: 128 tokens, decode 52.0 [52.0, 52.1], prompt 950 (2542 tokens), load peak 7.96, run peak 11.30, footprint 12.44 GB, first 128 tokens as stock, same top token 256/256

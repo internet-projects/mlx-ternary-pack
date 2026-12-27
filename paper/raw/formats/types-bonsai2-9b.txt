@@ -1,0 +1,4 @@
+[types] bonsai2-9b {'scales float16, activations float32': 201} 201 layers to cast
+[decode] bonsai2-9b published 128.8 tok/s [128.1, 128.9], prompt 2383 [2232, 2383]
+[decode] bonsai2-9b cast      138.9 tok/s [138.6, 139.4], prompt 2377 [2238, 2404]
+[model] bonsai2-9b: first 200 of 200 tokens the same, scales exact after the cast: True, 0.248 GB more

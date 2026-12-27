@@ -1,0 +1,1494 @@
+{
+ "setup": {
+  "machine": "MacBook Pro, M5 Max, 40 GPU cores, 128 GB",
+  "macos": "26.7.3",
+  "mlx": "0.33.0",
+  "mlx_lm": "0.32.2",
+  "transformers": "5.27.1",
+  "date": "26 and 27 December 2026",
+  "decoding": "greedy, one request",
+  "values": "median, with min and max where given"
+ },
+ "table2_dense_chain_us": {
+  "1 token": {
+   "MLX 2-bit": {
+    "median": 64.1,
+    "min": 63.5,
+    "max": 65.2
+   },
+   "sequential, 8 rows": {
+    "median": 92.7,
+    "min": 92.3,
+    "max": 95.5
+   },
+   "interleaved, 8 rows": {
+    "median": 80.1,
+    "min": 79.5,
+    "max": 80.6
+   },
+   "interleaved, 4 rows": {
+    "median": 69.2,
+    "min": 69.0,
+    "max": 69.4
+   },
+   "activation table": {
+    "median": 70.2,
+    "min": 69.6,
+    "max": 70.4
+   },
+   "as released (0.2.0)": {
+    "median": 69.3,
+    "min": 68.9,
+    "max": 69.4
+   }
+  },
+  "2 tokens": {
+   "MLX 2-bit": {
+    "median": 92.0,
+    "min": 91.7,
+    "max": 92.8
+   },
+   "sequential, 8 rows": {
+    "median": 195.1,
+    "min": 194.7,
+    "max": 195.3
+   },
+   "interleaved, 8 rows": {
+    "median": 114.0,
+    "min": 113.7,
+    "max": 114.9
+   },
+   "interleaved, 4 rows": {
+    "median": 87.7,
+    "min": 87.2,
+    "max": 89.8
+   },
+   "activation table": {
+    "median": 125.9,
+    "min": 125.2,
+    "max": 126.3
+   },
+   "as released (0.2.0)": {
+    "median": 87.8,
+    "min": 87.1,
+    "max": 87.9
+   }
+  },
+  "4 tokens": {
+   "MLX 2-bit": {
+    "median": 125.5,
+    "min": 124.5,
+    "max": 126.7
+   },
+   "sequential, 8 rows": {
+    "median": 301.5,
+    "min": 301.1,
+    "max": 302.0
+   },
+   "interleaved, 8 rows": {
+    "median": 191.2,
+    "min": 190.4,
+    "max": 191.3
+   },
+   "interleaved, 4 rows": {
+    "median": 145.1,
+    "min": 144.7,
+    "max": 145.7
+   },
+   "activation table": {
+    "median": 161.1,
+    "min": 160.6,
+    "max": 167.5
+   },
+   "as released (0.2.0)": {
+    "median": 125.3,
+    "min": 124.7,
+    "max": 125.6
+   }
+  },
+  "8 tokens": {
+   "MLX 2-bit": {
+    "median": 155.0,
+    "min": 153.8,
+    "max": 155.3
+   },
+   "sequential, 8 rows": {
+    "median": 597.0,
+    "min": 596.5,
+    "max": 597.5
+   },
+   "interleaved, 8 rows": {
+    "median": 3960.5,
+    "min": 3842.1,
+    "max": 3975.1
+   },
+   "interleaved, 4 rows": {
+    "median": 3457.5,
+    "min": 3386.1,
+    "max": 3473.2
+   },
+   "activation table": {
+    "median": 274.6,
+    "min": 274.2,
+    "max": 277.0
+   },
+   "as released (0.2.0)": {
+    "median": 230.4,
+    "min": 229.6,
+    "max": 231.4
+   }
+  },
+  "64 tokens": {
+   "MLX 2-bit": {
+    "median": 210.1,
+    "min": 209.5,
+    "max": 249.7
+   },
+   "interleaved, 8 rows": {
+    "median": 92403.9,
+    "min": 91373.1,
+    "max": 92836.4
+   },
+   "interleaved, 4 rows": {
+    "median": 96519.2,
+    "min": 93771.4,
+    "max": 97631.5
+   },
+   "activation table": {
+    "median": 5377.3,
+    "min": 4901.0,
+    "max": 5610.9
+   },
+   "as released (0.2.0)": {
+    "median": 285.3,
+    "min": 284.2,
+    "max": 295.7
+   }
+  }
+ },
+ "table3_formats_chain_us": {
+  "MLX 2-bit, FP16 scales": {
+   "1 token": {
+    "median": 79.2,
+    "min": 78.3,
+    "max": 79.7
+   },
+   "2 tokens": {
+    "median": 117.7,
+    "min": 117.1,
+    "max": 117.8
+   }
+  },
+  "MLX 2-bit, matched": {
+   "1 token": {
+    "median": 64.4,
+    "min": 63.5,
+    "max": 65.5
+   },
+   "2 tokens": {
+    "median": 91.6,
+    "min": 91.1,
+    "max": 92.6
+   }
+  },
+  "packed, table": {
+   "1 token": {
+    "median": 69.9,
+    "min": 69.7,
+    "max": 71.6
+   },
+   "2 tokens": {
+    "median": 89.2,
+    "min": 88.5,
+    "max": 89.7
+   }
+  },
+  "packed, float": {
+   "1 token": {
+    "median": 67.1,
+    "min": 66.7,
+    "max": 67.4
+   },
+   "2 tokens": {
+    "median": 91.2,
+    "min": 91.0,
+    "max": 91.6
+   }
+  },
+  "two bit planes": {
+   "1 token": {
+    "median": 58.8,
+    "min": 58.4,
+    "max": 61.1
+   },
+   "2 tokens": {
+    "median": 64.1,
+    "min": 62.7,
+    "max": 64.6
+   }
+  },
+  "BITCOS, 20.0% zeros": {
+   "1 token": {
+    "median": 97.8,
+    "min": 97.4,
+    "max": 97.9
+   },
+   "2 tokens": {
+    "median": 113.6,
+    "min": 113.0,
+    "max": 114.2
+   }
+  },
+  "BITCOS, 29.7% zeros": {
+   "1 token": {
+    "median": 87.3,
+    "min": 86.6,
+    "max": 87.9
+   },
+   "2 tokens": {
+    "median": 110.0,
+    "min": 108.7,
+    "max": 110.5
+   }
+  },
+  "BITCOS, 37.5% zeros": {
+   "1 token": {
+    "median": 82.3,
+    "min": 81.5,
+    "max": 82.8
+   },
+   "2 tokens": {
+    "median": 105.9,
+    "min": 105.8,
+    "max": 106.5
+   }
+  },
+  "BITCOS, 42.2% zeros": {
+   "1 token": {
+    "median": 81.3,
+    "min": 81.0,
+    "max": 81.5
+   },
+   "2 tokens": {
+    "median": 105.1,
+    "min": 104.6,
+    "max": 105.8
+   }
+  },
+  "BITCOS, 51.5% zeros": {
+   "1 token": {
+    "median": 80.4,
+    "min": 79.3,
+    "max": 81.3
+   },
+   "2 tokens": {
+    "median": 104.6,
+    "min": 104.2,
+    "max": 104.9
+   }
+  }
+ },
+ "figure2_read_only_us": {
+  "1.0 bits per weight": {
+   "median": 35.3,
+   "min": 34.5,
+   "max": 37.6
+  },
+  "1.61 bits per weight": {
+   "median": 48.3,
+   "min": 47.1,
+   "max": 50.7
+  },
+  "1.75 bits per weight": {
+   "median": 51.2,
+   "min": 50.5,
+   "max": 53.8
+  },
+  "2.25 bits per weight": {
+   "median": 61.4,
+   "min": 60.9,
+   "max": 64.2
+  },
+  "3.0 bits per weight": {
+   "median": 75.8,
+   "min": 74.7,
+   "max": 79.0
+  },
+  "4.0 bits per weight": {
+   "median": 95.8,
+   "min": 94.9,
+   "max": 100.4
+  }
+ },
+ "table4_formats_whole_models": {
+  "BitNet": {
+   "zeros_percent": 42.2,
+   "bitcos_bits_per_weight_with_scales_and_offsets": 1.718,
+   "tokens_per_second": {
+    "MLX 2-bit, matched": 283.5,
+    "packed, table": 277.2,
+    "packed, float": 273.8,
+    "two bit planes": 290.4,
+    "BITCOS": 222.0
+   },
+   "first_tokens_equal_to_2bit_of_128": {
+    "packed, table": 128,
+    "packed, float": 51,
+    "two bit planes": 80,
+    "BITCOS": 80
+   }
+  },
+  "Bonsai 8B": {
+   "zeros_percent": 37.7,
+   "bitcos_bits_per_weight_with_scales_and_offsets": 1.757,
+   "tokens_per_second": {
+    "MLX 2-bit, matched": 180.9,
+    "packed, table": 172.9,
+    "packed, float": 179.3,
+    "two bit planes": 196.2,
+    "BITCOS": 141.8
+   },
+   "first_tokens_equal_to_2bit_of_128": {
+    "packed, table": 128,
+    "packed, float": 128,
+    "two bit planes": 128,
+    "BITCOS": 128
+   }
+  },
+  "Bonsai 27B": {
+   "zeros_percent": 29.6,
+   "bitcos_bits_per_weight_with_scales_and_offsets": 1.836,
+   "tokens_per_second": {
+    "MLX 2-bit, matched": 57.9,
+    "packed, table": 51.9,
+    "packed, float": 53.6,
+    "two bit planes": 62.1,
+    "BITCOS": 43.8
+   },
+   "first_tokens_equal_to_2bit_of_128": {
+    "packed, table": 128,
+    "packed, float": 128,
+    "two bit planes": 128,
+    "BITCOS": 128
+   }
+  },
+  "Loyal": {
+   "zeros_percent": 32.8,
+   "bitcos_bits_per_weight_with_scales_and_offsets": 1.804,
+   "tokens_per_second": {
+    "MLX 2-bit, matched": 51.1,
+    "packed, table": 46.5,
+    "packed, float": 47.6,
+    "two bit planes": 52.8,
+    "BITCOS": 41.7
+   },
+   "first_tokens_equal_to_2bit_of_128": {
+    "packed, table": 128,
+    "packed, float": 128,
+    "two bit planes": 128,
+    "BITCOS": 128
+   }
+  },
+  "Bonsai 2 9B": {
+   "zeros_percent": 32.8,
+   "bitcos_bits_per_weight_with_scales_and_offsets": 1.808,
+   "tokens_per_second": {
+    "MLX 2-bit, matched": 144.7,
+    "packed, table": 145.4,
+    "packed, float": 154.1,
+    "two bit planes": 161.6,
+    "BITCOS": 107.2
+   },
+   "first_tokens_equal_to_2bit_of_128": {
+    "packed, table": 128,
+    "packed, float": 128,
+    "two bit planes": 128,
+    "BITCOS": 128
+   }
+  }
+ },
+ "table5_expert_blocks_ms": {
+  "Nemotron shape": {
+   "first_test": {
+    "1 token": {
+     "MLX 2-bit": 0.075,
+     "packed kernel": 0.08,
+     "expanded on the fly": 1.314
+    },
+    "2 tokens": {
+     "MLX 2-bit": 0.117,
+     "packed kernel": 0.122,
+     "expanded on the fly": 1.351
+    },
+    "4 tokens": {
+     "MLX 2-bit": 0.196,
+     "packed kernel": 0.2,
+     "expanded on the fly": 1.414
+    },
+    "8 tokens": {
+     "MLX 2-bit": 0.347,
+     "packed kernel": 0.357,
+     "expanded on the fly": 1.551
+    },
+    "16 tokens": {
+     "MLX 2-bit": 0.578,
+     "packed kernel": 0.705,
+     "expanded on the fly": 1.79
+    },
+    "32 tokens": {
+     "MLX 2-bit": 1.025,
+     "packed kernel": 1.339,
+     "expanded on the fly": 2.233
+    },
+    "64 tokens": {
+     "MLX 2-bit": 1.902,
+     "packed kernel": 2.601,
+     "expanded on the fly": 3.103
+    },
+    "96 tokens": {
+     "MLX 2-bit": 1.64,
+     "packed kernel": 3.865,
+     "expanded on the fly": 2.872
+    },
+    "128 tokens": {
+     "MLX 2-bit": 1.695,
+     "packed kernel": 5.133,
+     "expanded on the fly": 2.923
+    },
+    "192 tokens": {
+     "MLX 2-bit": 1.77,
+     "packed kernel": 7.665,
+     "expanded on the fly": 3.008
+    },
+    "256 tokens": {
+     "MLX 2-bit": 1.857,
+     "packed kernel": 10.236,
+     "expanded on the fly": 3.092
+    }
+   },
+   "with_bitcos": {
+    "1 token": {
+     "MLX 2-bit": 0.075,
+     "packed kernel": 0.082,
+     "BITCOS": 0.093
+    },
+    "2 tokens": {
+     "MLX 2-bit": 0.117,
+     "packed kernel": 0.122,
+     "BITCOS": 0.137
+    },
+    "4 tokens": {
+     "MLX 2-bit": 0.193,
+     "packed kernel": 0.203,
+     "BITCOS": 0.225
+    },
+    "8 tokens": {
+     "MLX 2-bit": 0.346,
+     "packed kernel": 0.363,
+     "BITCOS": 0.399
+    },
+    "16 tokens": {
+     "MLX 2-bit": 0.566,
+     "packed kernel": 0.708,
+     "BITCOS": 0.756
+    }
+   }
+  },
+  "Maple shape": {
+   "first_test": {
+    "1 token": {
+     "MLX 2-bit": 0.05,
+     "packed kernel": 0.064,
+     "expanded on the fly": 0.951
+    },
+    "2 tokens": {
+     "MLX 2-bit": 0.068,
+     "packed kernel": 0.084,
+     "expanded on the fly": 0.853
+    },
+    "4 tokens": {
+     "MLX 2-bit": 0.108,
+     "packed kernel": 0.123,
+     "expanded on the fly": 0.885
+    },
+    "8 tokens": {
+     "MLX 2-bit": 0.159,
+     "packed kernel": 0.217,
+     "expanded on the fly": 0.93
+    },
+    "16 tokens": {
+     "MLX 2-bit": 0.273,
+     "packed kernel": 0.386,
+     "expanded on the fly": 1.032
+    },
+    "32 tokens": {
+     "MLX 2-bit": 0.472,
+     "packed kernel": 0.701,
+     "expanded on the fly": 1.211
+    },
+    "64 tokens": {
+     "MLX 2-bit": 0.863,
+     "packed kernel": 1.326,
+     "expanded on the fly": 1.585
+    },
+    "96 tokens": {
+     "MLX 2-bit": 1.25,
+     "packed kernel": 1.949,
+     "expanded on the fly": 1.972
+    },
+    "128 tokens": {
+     "MLX 2-bit": 1.015,
+     "packed kernel": 2.566,
+     "expanded on the fly": 1.738
+    },
+    "192 tokens": {
+     "MLX 2-bit": 1.069,
+     "packed kernel": 3.807,
+     "expanded on the fly": 1.805
+    },
+    "256 tokens": {
+     "MLX 2-bit": 1.115,
+     "packed kernel": 5.058,
+     "expanded on the fly": 1.857
+    }
+   },
+   "with_bitcos": {
+    "1 token": {
+     "MLX 2-bit": 0.05,
+     "packed kernel": 0.064,
+     "BITCOS": 0.068
+    },
+    "2 tokens": {
+     "MLX 2-bit": 0.068,
+     "packed kernel": 0.082,
+     "BITCOS": 0.094
+    },
+    "4 tokens": {
+     "MLX 2-bit": 0.107,
+     "packed kernel": 0.123,
+     "BITCOS": 0.142
+    },
+    "8 tokens": {
+     "MLX 2-bit": 0.158,
+     "packed kernel": 0.218,
+     "BITCOS": 0.255
+    },
+    "16 tokens": {
+     "MLX 2-bit": 0.264,
+     "packed kernel": 0.378,
+     "BITCOS": 0.458
+    }
+   }
+  }
+ },
+ "section7_formats_whole_expert_models_tokens_per_second": {
+  "Maple": {
+   "2-bit as published": 372.7,
+   "2-bit, scales in FP32": 377.6,
+   "packed": 306.6,
+   "BITCOS": 330.7,
+   "BITCOS in dense layers only": 307.8,
+   "BITCOS in expert layers only": 326.9
+  },
+  "Nemotron": {
+   "2-bit as published": 65.1,
+   "2-bit, scales in FP32": 198.9,
+   "packed": 214.1,
+   "BITCOS": 170.9
+  }
+ },
+ "table6_as_published": {
+  "Bonsai 1.7B": {
+   "decode_2bit": 391.8,
+   "decode_packed": 382.8,
+   "decode_expanded": 392.1,
+   "mlx_peak_gb_2bit": 1.43,
+   "mlx_peak_gb_packed": 1.38,
+   "prompt_2bit": 15784,
+   "prompt_packed": 15124
+  },
+  "Bonsai 4B": {
+   "decode_2bit": 228.7,
+   "decode_packed": 218.9,
+   "decode_expanded": 229.2,
+   "mlx_peak_gb_2bit": 2.28,
+   "mlx_peak_gb_packed": 1.92,
+   "prompt_2bit": 7028,
+   "prompt_packed": 6792
+  },
+  "Bonsai 8B": {
+   "decode_2bit": 161.0,
+   "decode_packed": 154.1,
+   "decode_expanded": 160.6,
+   "mlx_peak_gb_2bit": 3.31,
+   "mlx_peak_gb_packed": 2.81,
+   "prompt_2bit": 4057,
+   "prompt_packed": 3954
+  },
+  "Bonsai 27B": {
+   "decode_2bit": 56.2,
+   "decode_packed": 49.9,
+   "decode_expanded": 55.5,
+   "mlx_peak_gb_2bit": 10.7,
+   "mlx_peak_gb_packed": 8.95,
+   "prompt_2bit": 1022,
+   "prompt_packed": 1013
+  },
+  "Bonsai 2 2B": {
+   "decode_2bit": 338.8,
+   "decode_packed": 340.2,
+   "decode_expanded": 336.6,
+   "mlx_peak_gb_2bit": 3.27,
+   "mlx_peak_gb_packed": 3.12,
+   "prompt_2bit": 8685,
+   "prompt_packed": 8530
+  },
+  "Bonsai 2 4B": {
+   "decode_2bit": 190.2,
+   "decode_packed": 196.0,
+   "decode_expanded": 189.9,
+   "mlx_peak_gb_2bit": 4.73,
+   "mlx_peak_gb_packed": 4.3,
+   "prompt_2bit": 3937,
+   "prompt_packed": 3904
+  },
+  "Bonsai 2 9B": {
+   "decode_2bit": 128.5,
+   "decode_packed": 139.2,
+   "decode_expanded": 128.3,
+   "mlx_peak_gb_2bit": 5.87,
+   "mlx_peak_gb_packed": 5.3,
+   "prompt_2bit": 2384,
+   "prompt_packed": 2359
+  },
+  "Bonsai 2 27B": {
+   "decode_2bit": 43.5,
+   "decode_packed": 43.8,
+   "decode_expanded": 42.8,
+   "mlx_peak_gb_2bit": 13.98,
+   "mlx_peak_gb_packed": 12.01,
+   "prompt_2bit": 603,
+   "prompt_packed": 640
+  },
+  "Bonsai 2.5 27B": {
+   "decode_2bit": 43.0,
+   "decode_packed": 43.9,
+   "decode_expanded": 43.2,
+   "mlx_peak_gb_2bit": 13.98,
+   "mlx_peak_gb_packed": 12.01,
+   "prompt_2bit": 588,
+   "prompt_packed": 643
+  },
+  "Swift": {
+   "decode_2bit": 42.9,
+   "decode_packed": 43.8,
+   "decode_expanded": 43.2,
+   "mlx_peak_gb_2bit": 13.98,
+   "mlx_peak_gb_packed": 12.01,
+   "prompt_2bit": 583,
+   "prompt_packed": 646
+  },
+  "Loyal": {
+   "decode_2bit": 49.8,
+   "decode_packed": 46.0,
+   "decode_expanded": 49.8,
+   "mlx_peak_gb_2bit": 11.74,
+   "mlx_peak_gb_packed": 10.13,
+   "prompt_2bit": 956,
+   "prompt_packed": 903
+  },
+  "BitNet": {
+   "decode_2bit": 237.3,
+   "decode_packed": 253.8,
+   "decode_expanded": 257.1,
+   "mlx_peak_gb_2bit": 2.13,
+   "mlx_peak_gb_packed": 2.16,
+   "prompt_2bit": 997,
+   "prompt_packed": 11381,
+   "note": "decode_2bit is the model in its own published format, not in the 2-bit form of MLX"
+  },
+  "Maple": {
+   "decode_2bit": 361.9,
+   "decode_packed": 307.8,
+   "decode_expanded": 362.4,
+   "mlx_peak_gb_2bit": 7.26,
+   "mlx_peak_gb_packed": 5.9,
+   "prompt_2bit": 13346,
+   "prompt_packed": 11508
+  },
+  "Nemotron": {
+   "decode_2bit": 64.4,
+   "decode_packed": 210.6,
+   "decode_expanded": 64.5,
+   "mlx_peak_gb_2bit": 15.16,
+   "mlx_peak_gb_packed": 13.12,
+   "prompt_2bit": 2783,
+   "prompt_packed": 2753
+  }
+ },
+ "table6_matched_against_packed": {
+  "Bonsai 1.7B": {
+   "decode_2bit_matched": {
+    "median": 391.6,
+    "min": 391.4,
+    "max": 391.8
+   },
+   "decode_packed": {
+    "median": 382.9,
+    "min": 382.7,
+    "max": 383.7
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 15867,
+   "prompt_packed": 15233
+  },
+  "Bonsai 4B": {
+   "decode_2bit_matched": {
+    "median": 228.4,
+    "min": 228.3,
+    "max": 228.4
+   },
+   "decode_packed": {
+    "median": 218.9,
+    "min": 218.8,
+    "max": 218.9
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 6710,
+   "prompt_packed": 6503
+  },
+  "Bonsai 8B": {
+   "decode_2bit_matched": {
+    "median": 160.6,
+    "min": 158.1,
+    "max": 160.8
+   },
+   "decode_packed": {
+    "median": 151.9,
+    "min": 151.8,
+    "max": 154.1
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 4037,
+   "prompt_packed": 3926
+  },
+  "Bonsai 27B": {
+   "decode_2bit_matched": {
+    "median": 56.7,
+    "min": 56.6,
+    "max": 56.7
+   },
+   "decode_packed": {
+    "median": 51.2,
+    "min": 51.1,
+    "max": 51.3
+   },
+   "runs": 5,
+   "pause_of_15_s": true,
+   "prompt_2bit": 1088,
+   "prompt_packed": 1075
+  },
+  "Bonsai 2 2B": {
+   "decode_2bit_matched": {
+    "median": 351.9,
+    "min": 351.7,
+    "max": 351.9
+   },
+   "decode_packed": {
+    "median": 340.6,
+    "min": 340.6,
+    "max": 340.6
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 8815,
+   "prompt_packed": 8552
+  },
+  "Bonsai 2 4B": {
+   "decode_2bit_matched": {
+    "median": 197.9,
+    "min": 197.9,
+    "max": 198.1
+   },
+   "decode_packed": {
+    "median": 196.4,
+    "min": 196.4,
+    "max": 196.6
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 3962,
+   "prompt_packed": 3903
+  },
+  "Bonsai 2 9B": {
+   "decode_2bit_matched": {
+    "median": 138.0,
+    "min": 135.8,
+    "max": 139.0
+   },
+   "decode_packed": {
+    "median": 139.5,
+    "min": 138.0,
+    "max": 139.5
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 2402,
+   "prompt_packed": 2369
+  },
+  "Bonsai 2 27B": {
+   "decode_2bit_matched": {
+    "median": 48.6,
+    "min": 48.6,
+    "max": 48.7
+   },
+   "decode_packed": {
+    "median": 45.3,
+    "min": 45.2,
+    "max": 45.4
+   },
+   "runs": 5,
+   "pause_of_15_s": true,
+   "prompt_2bit": 682,
+   "prompt_packed": 677
+  },
+  "Bonsai 2.5 27B": {
+   "decode_2bit_matched": {
+    "median": 48.6,
+    "min": 48.6,
+    "max": 48.6
+   },
+   "decode_packed": {
+    "median": 45.3,
+    "min": 45.3,
+    "max": 45.4
+   },
+   "runs": 5,
+   "pause_of_15_s": true,
+   "prompt_2bit": 682,
+   "prompt_packed": 674
+  },
+  "Swift": {
+   "decode_2bit_matched": {
+    "median": 48.6,
+    "min": 48.6,
+    "max": 48.6
+   },
+   "decode_packed": {
+    "median": 45.5,
+    "min": 45.5,
+    "max": 45.7
+   },
+   "runs": 5,
+   "pause_of_15_s": true,
+   "prompt_2bit": 680,
+   "prompt_packed": 675
+  },
+  "Loyal": {
+   "decode_2bit_matched": {
+    "median": 49.8,
+    "min": 49.7,
+    "max": 49.8
+   },
+   "decode_packed": {
+    "median": 45.8,
+    "min": 45.8,
+    "max": 46.0
+   },
+   "runs": 5,
+   "pause_of_15_s": true,
+   "prompt_2bit": 939,
+   "prompt_packed": 931
+  },
+  "Maple": {
+   "decode_2bit_matched": {
+    "median": 361.0,
+    "min": 360.7,
+    "max": 361.6
+   },
+   "decode_packed": {
+    "median": 304.3,
+    "min": 304.2,
+    "max": 305.2
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 13106,
+   "prompt_packed": 11425
+  },
+  "Nemotron": {
+   "decode_2bit_matched": {
+    "median": 199.4,
+    "min": 199.4,
+    "max": 199.7
+   },
+   "decode_packed": {
+    "median": 211.0,
+    "min": 210.6,
+    "max": 211.5
+   },
+   "runs": 3,
+   "pause_of_15_s": false,
+   "prompt_2bit": 2925,
+   "prompt_packed": 2756
+  }
+ },
+ "scales_cast_to_fp32": {
+  "Bonsai 2 2B": {
+   "decode_published": 338.6,
+   "decode_cast": 347.8,
+   "extra_gb": 0.04,
+   "runs": 3
+  },
+  "Bonsai 2 4B": {
+   "decode_published": 185.2,
+   "decode_cast": 191.6,
+   "extra_gb": 0.11,
+   "runs": 3
+  },
+  "Bonsai 2 9B": {
+   "decode_published": 128.8,
+   "decode_cast": 138.9,
+   "extra_gb": 0.25,
+   "runs": 3
+  },
+  "Bonsai 2 27B": {
+   "decode_published": 42.9,
+   "decode_cast": 47.2,
+   "extra_gb": 0.8,
+   "runs": 5
+  },
+  "Bonsai 2.5 27B": {
+   "decode_published": 41.1,
+   "decode_cast": 45.1,
+   "extra_gb": 0.8,
+   "runs": 5
+  },
+  "Swift": {
+   "decode_published": 40.8,
+   "decode_cast": 44.6,
+   "extra_gb": 0.8,
+   "runs": 5
+  }
+ },
+ "nemotron_scales_cast": {
+  "fp32": {
+   "decode": 200.4,
+   "mlx_peak_gb": 17.28
+  },
+  "bf16 rounded": {
+   "decode": 215.6,
+   "mlx_peak_gb": 13.67
+  }
+ },
+ "table7_version_0_3_0": {
+  "Bonsai 8B": {
+   "decode": {
+    "stock": 157.4,
+    "small": 151.6,
+    "fast": 171.3
+   },
+   "footprint_gb": {
+    "stock": 4.38,
+    "small": 3.69,
+    "fast": 4.28
+   }
+  },
+  "Bonsai 27B": {
+   "decode": {
+    "stock": 56.4,
+    "small": 51.4,
+    "fast": 62.4
+   },
+   "footprint_gb": {
+    "stock": 11.9,
+    "small": 8.84,
+    "fast": 11.48
+   }
+  },
+  "Bonsai 2 9B": {
+   "decode": {
+    "stock": 127.8,
+    "small": 145.0,
+    "fast": 158.1
+   },
+   "footprint_gb": {
+    "stock": 7.16,
+    "small": 5.13,
+    "fast": 6.82
+   }
+  },
+  "Bonsai 2.5 27B": {
+   "decode": {
+    "stock": 43.5,
+    "small": 46.3,
+    "fast": 55.0
+   },
+   "footprint_gb": {
+    "stock": 15.93,
+    "small": 10.71,
+    "fast": 15.25
+   }
+  },
+  "BitNet": {
+   "decode": {
+    "stock": 250.5,
+    "small": 247.3,
+    "fast": 266.8
+   },
+   "footprint_gb": {
+    "stock": 2.97,
+    "small": 2.78,
+    "fast": 2.94
+   }
+  },
+  "Loyal": {
+   "decode": {
+    "stock": 49.5,
+    "small": 45.9,
+    "fast": 52.0
+   },
+   "footprint_gb": {
+    "stock": 13.05,
+    "small": 9.5,
+    "fast": 12.44
+   }
+  },
+  "Nemotron": {
+   "decode": {
+    "stock": 64.7,
+    "small": 215.3,
+    "fast": 233.4
+   },
+   "footprint_gb": {
+    "stock": 16.82,
+    "small": 11.67,
+    "fast": 15.24
+   }
+  },
+  "Maple": {
+   "decode": {
+    "stock": 362.0,
+    "small": 320.6,
+    "fast": 352.2
+   },
+   "footprint_gb": {
+    "stock": 7.84,
+    "small": 6.11,
+    "fast": 7.33
+   }
+  }
+ },
+ "table7_chain_us": {
+  "bf16, 1 token": {
+   "MLX 2-bit, matched": 54.4,
+   "packed, table": 58.7,
+   "two bit planes": 47.5,
+   "packed, float": 56.8,
+   "2-bit without bias": 47.7
+  },
+  "bf16, 2 tokens": {
+   "MLX 2-bit, matched": 76.8,
+   "packed, table": 79.2,
+   "two bit planes": 52.7,
+   "packed, float": 81.8,
+   "2-bit without bias": 53.6
+  },
+  "fp32, 1 token": {
+   "MLX 2-bit, matched": 64.5,
+   "packed, table": 66.8,
+   "two bit planes": 48.3,
+   "packed, float": 60.3,
+   "2-bit without bias": 48.1
+  },
+  "fp32, 2 tokens": {
+   "MLX 2-bit, matched": 117.2,
+   "packed, table": 100.9,
+   "two bit planes": 61.8,
+   "packed, float": 84.9,
+   "2-bit without bias": 55.9
+  }
+ },
+ "ternel_bonsai_27b": {
+  "decode": {
+   "median": 48.4,
+   "min": 48.3,
+   "max": 49.6
+  },
+  "prompt": 254,
+  "mlx_peak_gb": 11.53
+ },
+ "llama_cpp_prismml_30256a29_bonsai_2_5_27b": {
+  "PTQ1_0": {
+   "decode_mean": 40.3,
+   "decode_sd": 0.83,
+   "prompt_mean": 564.1,
+   "prompt_sd": 6.57,
+   "runs": 3
+  },
+  "PQ2_0": {
+   "decode_mean": 44.5,
+   "decode_sd": 0.4,
+   "prompt_mean": 614.2,
+   "prompt_sd": 9.26,
+   "runs": 3
+  }
+ },
+ "table8_memory_mlx": [
+  {
+   "model": "bonsai27b",
+   "form": "2bit",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 7.57,
+   "active_after_load_gb": 7.57,
+   "mlx_peak_loading_gb": 7.57,
+   "mlx_peak_running_gb": 10.7,
+   "footprint_gb": [
+    11.25,
+    11.31
+   ],
+   "prompt_tokens_per_second": 1149
+  },
+  {
+   "model": "bonsai27b",
+   "form": "packed",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 5.91,
+   "active_after_load_gb": 5.91,
+   "mlx_peak_loading_gb": 5.91,
+   "mlx_peak_running_gb": 8.95,
+   "footprint_gb": 9.82,
+   "prompt_tokens_per_second": 1128
+  },
+  {
+   "model": "bonsai27b",
+   "form": "fast 0.2.0",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 7.57,
+   "active_after_load_gb": 7.57,
+   "mlx_peak_loading_gb": 13.03,
+   "mlx_peak_running_gb": 10.7,
+   "footprint_gb": 13.27,
+   "prompt_tokens_per_second": 1100
+  },
+  {
+   "model": "bonsai27b",
+   "form": "ternel",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 5.89,
+   "active_after_load_gb": 5.89,
+   "mlx_peak_loading_gb": 5.89,
+   "mlx_peak_running_gb": 11.53,
+   "footprint_gb": 12.6,
+   "prompt_tokens_per_second": 289
+  },
+  {
+   "model": "bonsai27b",
+   "form": "2bit",
+   "prompt_tokens": 2048,
+   "step": 512,
+   "weights_gb": 7.57,
+   "active_after_load_gb": 7.57,
+   "mlx_peak_loading_gb": 7.57,
+   "mlx_peak_running_gb": 9.08,
+   "footprint_gb": 9.8,
+   "prompt_tokens_per_second": 1095
+  },
+  {
+   "model": "bonsai27b",
+   "form": "packed",
+   "prompt_tokens": 2048,
+   "step": 512,
+   "weights_gb": 5.91,
+   "active_after_load_gb": 5.91,
+   "mlx_peak_loading_gb": 5.91,
+   "mlx_peak_running_gb": 7.42,
+   "footprint_gb": 8.16,
+   "prompt_tokens_per_second": 1047
+  },
+  {
+   "model": "bonsai27b",
+   "form": "2bit",
+   "prompt_tokens": 512,
+   "step": 2048,
+   "weights_gb": 7.57,
+   "active_after_load_gb": 7.57,
+   "mlx_peak_loading_gb": 7.57,
+   "mlx_peak_running_gb": 8.99,
+   "footprint_gb": [9.53, 9.59],
+   "prompt_tokens_per_second": 1043
+  },
+  {
+   "model": "bonsai27b",
+   "form": "packed",
+   "prompt_tokens": 512,
+   "step": 2048,
+   "weights_gb": 5.91,
+   "active_after_load_gb": 5.91,
+   "mlx_peak_loading_gb": 5.91,
+   "mlx_peak_running_gb": 7.32,
+   "footprint_gb": [7.89, 7.9],
+   "prompt_tokens_per_second": 976
+  },
+  {
+   "model": "bonsai27b",
+   "form": "2bit",
+   "prompt_tokens": 8192,
+   "step": 2048,
+   "weights_gb": 7.57,
+   "active_after_load_gb": 7.57,
+   "mlx_peak_loading_gb": 7.57,
+   "mlx_peak_running_gb": 11.11,
+   "footprint_gb": [12.07, 12.13],
+   "prompt_tokens_per_second": 1057
+  },
+  {
+   "model": "bonsai27b",
+   "form": "packed",
+   "prompt_tokens": 8192,
+   "step": 2048,
+   "weights_gb": 5.91,
+   "active_after_load_gb": 5.91,
+   "mlx_peak_loading_gb": 5.91,
+   "mlx_peak_running_gb": 9.35,
+   "footprint_gb": 10.61,
+   "prompt_tokens_per_second": 1047
+  },
+  {
+   "model": "bonsai2.5-27b",
+   "form": "2bit",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 7.67,
+   "active_after_load_gb": 7.68,
+   "mlx_peak_loading_gb": 7.68,
+   "mlx_peak_running_gb": 13.98,
+   "footprint_gb": 14.84,
+   "prompt_tokens_per_second": 653
+  },
+  {
+   "model": "bonsai2.5-27b",
+   "form": "packed",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 6.07,
+   "active_after_load_gb": 6.08,
+   "mlx_peak_loading_gb": 6.08,
+   "mlx_peak_running_gb": 12.01,
+   "footprint_gb": [
+    13.25,
+    13.3
+   ],
+   "prompt_tokens_per_second": 626
+  },
+  {
+   "model": "bonsai2.5-27b",
+   "form": "fast 0.2.0",
+   "prompt_tokens": 2048,
+   "step": 2048,
+   "weights_gb": 7.67,
+   "active_after_load_gb": 7.68,
+   "mlx_peak_loading_gb": 12.88,
+   "mlx_peak_running_gb": 13.98,
+   "footprint_gb": 14.84,
+   "prompt_tokens_per_second": 630
+  },
+  {
+   "model": "bonsai2.5-27b",
+   "form": "packed",
+   "prompt_tokens": 2048,
+   "step": 512,
+   "weights_gb": 6.07,
+   "active_after_load_gb": 6.08,
+   "mlx_peak_loading_gb": 6.08,
+   "mlx_peak_running_gb": 8.64,
+   "footprint_gb": 10.44,
+   "prompt_tokens_per_second": 688
+  }
+ ],
+ "table8_memory_llama_cpp": {
+  "PQ2_0": {
+   "model_file_gb": 7.25,
+   "footprint_gb": 8.31
+  },
+  "PTQ1_0": {
+   "model_file_gb": 5.99,
+   "footprint_gb": 6.97
+  }
+ },
+ "llama_cpp_buffers_mib": {
+  "PTQ1_0": {
+   "model_gpu": 5440,
+   "model_cpu": 265,
+   "kv": 144,
+   "recurrent": 150,
+   "compute": [
+    525,
+    42
+   ],
+   "output": 1
+  }
+ },
+ "table9_agreement_percent": {
+  "Bonsai 1.7B": {
+   "top_token_agreement_control": 99.951,
+   "top_token_agreement_packed": 99.951,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.086,
+   "largest_logit_difference_packed": 0.055,
+   "zeros": 38.26,
+   "bitcos_code_bits": 1.617
+  },
+  "Bonsai 4B": {
+   "top_token_agreement_control": 99.902,
+   "top_token_agreement_packed": 99.902,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.467,
+   "largest_logit_difference_packed": 0.297,
+   "zeros": 37.06,
+   "bitcos_code_bits": 1.629
+  },
+  "Bonsai 8B": {
+   "top_token_agreement_control": 99.976,
+   "top_token_agreement_packed": 99.976,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 1.031,
+   "largest_logit_difference_packed": 0.434,
+   "zeros": 37.22,
+   "bitcos_code_bits": 1.628
+  },
+  "Bonsai 27B": {
+   "top_token_agreement_control": 99.878,
+   "top_token_agreement_packed": 99.902,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.309,
+   "largest_logit_difference_packed": 0.161,
+   "zeros": 29.7,
+   "bitcos_code_bits": 1.703
+  },
+  "Bonsai 2 2B": {
+   "top_token_agreement_control": 99.902,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.057,
+   "largest_logit_difference_packed": 0,
+   "zeros": 32.58,
+   "bitcos_code_bits": 1.674
+  },
+  "Bonsai 2 4B": {
+   "top_token_agreement_control": 99.976,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.287,
+   "largest_logit_difference_packed": 0.0001,
+   "zeros": 31.54,
+   "bitcos_code_bits": 1.685
+  },
+  "Bonsai 2 9B": {
+   "top_token_agreement_control": 99.976,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.777,
+   "largest_logit_difference_packed": 0.0002,
+   "zeros": 32.75,
+   "bitcos_code_bits": 1.673
+  },
+  "Bonsai 2 27B": {
+   "top_token_agreement_control": 99.976,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.393,
+   "largest_logit_difference_packed": 0.0001,
+   "zeros": 32.76,
+   "bitcos_code_bits": 1.672
+  },
+  "Bonsai 2.5 27B": {
+   "top_token_agreement_control": 100,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.537,
+   "largest_logit_difference_packed": 0.0003,
+   "zeros": 32.76,
+   "bitcos_code_bits": 1.672
+  },
+  "Swift": {
+   "top_token_agreement_control": 99.976,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.204,
+   "largest_logit_difference_packed": 0.0001,
+   "zeros": 32.76,
+   "bitcos_code_bits": 1.672
+  },
+  "Loyal": {
+   "top_token_agreement_control": 99.878,
+   "top_token_agreement_packed": 99.902,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 0.231,
+   "largest_logit_difference_packed": 0.242,
+   "zeros": 32.81,
+   "bitcos_code_bits": 1.672
+  },
+  "BitNet": {
+   "top_token_agreement_control": 98.926,
+   "top_token_agreement_packed": 99.048,
+   "top_token_agreement_expanded": 98.535,
+   "largest_logit_difference_control": 0.5,
+   "largest_logit_difference_packed": 0.5,
+   "zeros": 42.21,
+   "bitcos_code_bits": 1.578
+  },
+  "Maple": {
+   "top_token_agreement_control": 89.136,
+   "top_token_agreement_packed": 89.673,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 16.1,
+   "largest_logit_difference_packed": 17.1,
+   "zeros": 40.66,
+   "bitcos_code_bits": 1.593
+  },
+  "Nemotron": {
+   "top_token_agreement_control": 99.194,
+   "top_token_agreement_packed": 100,
+   "top_token_agreement_expanded": 100,
+   "largest_logit_difference_control": 2.13,
+   "largest_logit_difference_packed": 0,
+   "zeros": 31.1,
+   "bitcos_code_bits": 1.689
+  }
+ },
+ "maple_2bit_against_itself_percent": {
+  "bf16 1 vs 512": {
+   "top_token_agreement": 89.7,
+   "token_layer_pairs_with_other_experts": 37.65
+  },
+  "bf16 2 vs 512": {
+   "top_token_agreement": 90.82,
+   "token_layer_pairs_with_other_experts": null
+  },
+  "bf16 1 vs 2": {
+   "top_token_agreement": 91.16,
+   "token_layer_pairs_with_other_experts": null
+  },
+  "fp32 1 vs 512": {
+   "top_token_agreement": 99.66,
+   "token_layer_pairs_with_other_experts": 0.59
+  },
+  "fp32, TF32 on, 1 vs 512": {
+   "top_token_agreement": 91.85,
+   "token_layer_pairs_with_other_experts": null
+  }
+ },
+ "kernel_checks": {
+  "formats": "720 of 720",
+  "expert formats": "288 of 288",
+  "FP32 inputs": "36 of 36"
+ }
+}

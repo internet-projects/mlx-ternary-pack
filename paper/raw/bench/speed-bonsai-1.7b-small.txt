@@ -1,0 +1,3 @@
+[mlx_ternary_pack] converted 197 layers (1 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 197 layers
+RESULT {"name": "bonsai-1.7b", "mode": "small", "mlx": "0.33.0", "layers_changed": 197, "weights_gb": 0.38, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 15124.1, "decode": 382.8, "decode_min": 382.7, "decode_max": 384.2, "peak_gb": 1.38}

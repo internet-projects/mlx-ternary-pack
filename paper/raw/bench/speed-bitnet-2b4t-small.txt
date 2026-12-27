@@ -1,0 +1,3 @@
+[mlx_ternary_pack] converted 210 layers (0 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 210 layers
+RESULT {"name": "bitnet-2b4t", "mode": "small", "mlx": "0.33.0", "layers_changed": 210, "weights_gb": 1.11, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 11381.1, "decode": 253.8, "decode_min": 253.7, "decode_max": 253.9, "peak_gb": 2.16}

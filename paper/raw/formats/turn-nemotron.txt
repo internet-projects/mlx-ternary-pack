@@ -1,0 +1,7 @@
+[mlx_ternary_pack] converted 162 layers (0 embeddings, 46 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 162 layers
+[mlx_ternary_pack]   skip lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip backbone.embeddings: embedding is not affine 2-bit
+[types] nemotron {'float16 to float32, activations float32': 163} exact True, 162 packed layers, 20.1 GB held
+[decode] nemotron fair2  199.4 tok/s [199.4, 199.7], prompt 2925 [2902, 2927], first 200 tokens the same
+[decode] nemotron small  211.0 tok/s [210.6, 211.5], prompt 2756 [2743, 2762], first 200 tokens the same

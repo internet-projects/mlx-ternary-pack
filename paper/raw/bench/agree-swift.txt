@@ -1,0 +1,7 @@
+control {'tokens': 4096, 'same_top1': 4095, 'top1_pct': 99.976, 'max_logit_diff': 0.2039, 'mean_logit_diff': 0.00126, 'largest_source_gap_where_different': 0.0018}
+[mlx_ternary_pack] converted 401 layers (0 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 401 layers
+zeros {'weights': 25598361600, 'zeros': 8385922936, 'fraction': 0.327596, 'bitcos_code_bits': 1.6724}
+small {'tokens': 4096, 'same_top1': 4096, 'top1_pct': 100.0, 'max_logit_diff': 0.0001, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+fast {'tokens': 1024, 'same_top1': 1024, 'top1_pct': 100.0, 'max_logit_diff': 0.0, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+RESULT {"name": "swift", "mlx": "0.33.0", "control_stock_512": {"tokens": 4096, "same_top1": 4095, "top1_pct": 99.976, "max_logit_diff": 0.2039, "mean_logit_diff": 0.00126, "largest_source_gap_where_different": 0.0018}, "packed_layers": 401, "zeros": {"weights": 25598361600, "zeros": 8385922936, "fraction": 0.327596, "bitcos_code_bits": 1.6724}, "small": {"tokens": 4096, "same_top1": 4096, "top1_pct": 100.0, "max_logit_diff": 0.0001, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "fast": {"tokens": 1024, "same_top1": 1024, "top1_pct": 100.0, "max_logit_diff": 0.0, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "peak_gb": 12.9}

@@ -1,0 +1,7 @@
+control {'tokens': 4096, 'same_top1': 4095, 'top1_pct': 99.976, 'max_logit_diff': 0.7773, 'mean_logit_diff': 0.00147, 'largest_source_gap_where_different': 0.0008}
+[mlx_ternary_pack] converted 201 layers (0 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 201 layers
+zeros {'weights': 7929331712, 'zeros': 2597027907, 'fraction': 0.327522, 'bitcos_code_bits': 1.6725}
+small {'tokens': 4096, 'same_top1': 4096, 'top1_pct': 100.0, 'max_logit_diff': 0.0002, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+fast {'tokens': 1024, 'same_top1': 1024, 'top1_pct': 100.0, 'max_logit_diff': 0.0, 'mean_logit_diff': 0.0, 'largest_source_gap_where_different': 0}
+RESULT {"name": "bonsai2-9b", "mlx": "0.33.0", "control_stock_512": {"tokens": 4096, "same_top1": 4095, "top1_pct": 99.976, "max_logit_diff": 0.7773, "mean_logit_diff": 0.00147, "largest_source_gap_where_different": 0.0008}, "packed_layers": 201, "zeros": {"weights": 7929331712, "zeros": 2597027907, "fraction": 0.327522, "bitcos_code_bits": 1.6725}, "small": {"tokens": 4096, "same_top1": 4096, "top1_pct": 100.0, "max_logit_diff": 0.0002, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "fast": {"tokens": 1024, "same_top1": 1024, "top1_pct": 100.0, "max_logit_diff": 0.0, "mean_logit_diff": 0.0, "largest_source_gap_where_different": 0}, "peak_gb": 5.32}

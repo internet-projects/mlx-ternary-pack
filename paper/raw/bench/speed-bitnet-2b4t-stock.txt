@@ -1,0 +1,1 @@
+RESULT {"name": "bitnet-2b4t", "mode": "stock", "mlx": "0.33.0", "layers_changed": 0, "weights_gb": 1.18, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 996.6, "decode": 237.3, "decode_min": 237.3, "decode_max": 237.5, "peak_gb": 2.13}

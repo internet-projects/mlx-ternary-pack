@@ -1,0 +1,9 @@
+configuration_utils.py:732: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[model] maple-preview-2bit-mlx {'experts': 48, 'dense': 48} {'rows': 2, 'simdgroups': 1, 'blocks': 1} 15.2 GB held
+[decode] maple mlx2      372.7 tok/s [372.5, 372.8], first 128 tokens as mlx2
+[decode] maple mlx2 f32  377.6 tok/s [377.2, 377.8], first 39 tokens as mlx2
+[decode] maple p5        306.6 tok/s [305.4, 308.6], first 128 tokens as mlx2
+[decode] maple bitcos    330.7 tok/s [328.3, 332.2], first 39 tokens as mlx2
+[decode] maple z-dense   307.8 tok/s [306.2, 308.4], first 39 tokens as mlx2
+[decode] maple z-experts 326.9 tok/s [323.1, 327.3], first 79 tokens as mlx2

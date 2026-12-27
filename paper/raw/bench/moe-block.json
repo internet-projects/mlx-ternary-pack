@@ -1,0 +1,171 @@
+{
+ "mlx": "0.33.0",
+ "setting": [
+  2,
+  4,
+  1,
+  "tg"
+ ],
+ "shipped_limit": 384,
+ "repeats": 5,
+ "ms_per_block": {
+  "nemotron": [
+   {
+    "tokens": 1,
+    "pairs": 6,
+    "stock": 0.0754,
+    "expand": 1.3141,
+    "kernel": 0.0802
+   },
+   {
+    "tokens": 2,
+    "pairs": 12,
+    "stock": 0.1171,
+    "kernel": 0.1218,
+    "expand": 1.3512
+   },
+   {
+    "tokens": 4,
+    "pairs": 24,
+    "kernel": 0.2,
+    "expand": 1.4139,
+    "stock": 0.1958
+   },
+   {
+    "tokens": 8,
+    "pairs": 48,
+    "stock": 0.3472,
+    "kernel": 0.3566,
+    "expand": 1.5511
+   },
+   {
+    "tokens": 16,
+    "pairs": 96,
+    "kernel": 0.7049,
+    "expand": 1.79,
+    "stock": 0.5777
+   },
+   {
+    "tokens": 32,
+    "pairs": 192,
+    "expand": 2.233,
+    "kernel": 1.3394,
+    "stock": 1.0252
+   },
+   {
+    "tokens": 64,
+    "pairs": 384,
+    "expand": 3.1033,
+    "stock": 1.9023,
+    "kernel": 2.601
+   },
+   {
+    "tokens": 96,
+    "pairs": 576,
+    "kernel": 3.8655,
+    "stock": 1.6402,
+    "expand": 2.8719
+   },
+   {
+    "tokens": 128,
+    "pairs": 768,
+    "stock": 1.6952,
+    "expand": 2.9229,
+    "kernel": 5.1335
+   },
+   {
+    "tokens": 192,
+    "pairs": 1152,
+    "expand": 3.008,
+    "stock": 1.7704,
+    "kernel": 7.6653
+   },
+   {
+    "tokens": 256,
+    "pairs": 1536,
+    "expand": 3.0919,
+    "stock": 1.8566,
+    "kernel": 10.2361
+   }
+  ],
+  "maple": [
+   {
+    "tokens": 1,
+    "pairs": 8,
+    "kernel": 0.0635,
+    "expand": 0.9508,
+    "stock": 0.0498
+   },
+   {
+    "tokens": 2,
+    "pairs": 16,
+    "kernel": 0.0836,
+    "stock": 0.0683,
+    "expand": 0.8526
+   },
+   {
+    "tokens": 4,
+    "pairs": 32,
+    "kernel": 0.1234,
+    "expand": 0.8855,
+    "stock": 0.108
+   },
+   {
+    "tokens": 8,
+    "pairs": 64,
+    "kernel": 0.2175,
+    "stock": 0.1594,
+    "expand": 0.93
+   },
+   {
+    "tokens": 16,
+    "pairs": 128,
+    "expand": 1.0323,
+    "kernel": 0.3855,
+    "stock": 0.2727
+   },
+   {
+    "tokens": 32,
+    "pairs": 256,
+    "expand": 1.211,
+    "kernel": 0.7008,
+    "stock": 0.4717
+   },
+   {
+    "tokens": 64,
+    "pairs": 512,
+    "expand": 1.5846,
+    "stock": 0.8632,
+    "kernel": 1.3258
+   },
+   {
+    "tokens": 96,
+    "pairs": 768,
+    "kernel": 1.9494,
+    "expand": 1.9717,
+    "stock": 1.2505
+   },
+   {
+    "tokens": 128,
+    "pairs": 1024,
+    "expand": 1.7384,
+    "stock": 1.0148,
+    "kernel": 2.5661
+   },
+   {
+    "tokens": 192,
+    "pairs": 1536,
+    "stock": 1.069,
+    "kernel": 3.8074,
+    "expand": 1.8051
+   },
+   {
+    "tokens": 256,
+    "pairs": 2048,
+    "expand": 1.8569,
+    "stock": 1.1152,
+    "kernel": 5.0581
+   }
+  ]
+ }
+}

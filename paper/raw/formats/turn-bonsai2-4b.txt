@@ -1,0 +1,5 @@
+[mlx_ternary_pack] converted 200 layers (0 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 200 layers
+[types] bonsai2-4b {'float16 to float32, activations float32': 200} exact True, 200 packed layers, 2.3 GB held
+[decode] bonsai2-4b fair2  197.9 tok/s [197.9, 198.1], prompt 3962 [3870, 3964], first 200 tokens the same
+[decode] bonsai2-4b small  196.4 tok/s [196.4, 196.6], prompt 3903 [3882, 3909], first 200 tokens the same

@@ -1,0 +1,37 @@
+[check] 720/720 pass
+[knobs] fp5 {1: {'rows': 4, 'simdgroups': 1}, 2: {'rows': 4, 'simdgroups': 1}, 4: {'rows': 4, 'simdgroups': 1}}
+[knobs] bp2 {1: {'rows': 4, 'simdgroups': 2}, 2: {'rows': 4, 'simdgroups': 2}, 4: {'rows': 2, 'simdgroups': 4}}
+[knobs] bitcos {1: {'rows': 4, 'simdgroups': 2}, 2: {'rows': 2, 'simdgroups': 1, 'lut': 'const'}, 4: {'rows': 8, 'simdgroups': 4}}
+[time] m=1 bitcos z=0.2     1.931 bits 98.2 us [97.6, 106.3] 1.21x
+[time] m=2 bitcos z=0.2     1.931 bits 116.3 us [113.0, 117.6] 0.98x
+[time] m=4 bitcos z=0.2     1.931 bits 1146.3 us [1115.5, 1181.9] 7.36x
+[time] m=1 bitcos z=0.297   1.834 bits 89.9 us [87.4, 93.5] 1.11x
+[time] m=2 bitcos z=0.297   1.834 bits 110.2 us [109.6, 119.0] 0.93x
+[time] m=4 bitcos z=0.297   1.834 bits 1127.0 us [1114.8, 1189.5] 7.24x
+[time] m=1 bitcos z=0.375   1.756 bits 84.7 us [82.5, 86.4] 1.04x
+[time] m=2 bitcos z=0.375   1.756 bits 107.9 us [105.7, 115.1] 0.91x
+[time] m=4 bitcos z=0.375   1.756 bits 1132.1 us [1072.8, 1222.8] 7.27x
+[time] m=1 bitcos z=0.422   1.709 bits 83.5 us [81.2, 85.4] 1.03x
+[time] m=2 bitcos z=0.422   1.709 bits 107.2 us [105.2, 109.7] 0.91x
+[time] m=4 bitcos z=0.422   1.709 bits 1131.6 us [1120.0, 1189.9] 7.27x
+[time] m=1 bitcos z=0.515   1.616 bits 81.5 us [80.3, 83.4] 1.00x
+[time] m=2 bitcos z=0.515   1.616 bits 105.2 us [104.1, 110.2] 0.89x
+[time] m=4 bitcos z=0.515   1.616 bits 1120.2 us [1114.4, 1210.6] 7.20x
+[time] m=1 bp2              2.125 bits 61.0 us [58.2, 61.7] 0.75x
+[time] m=2 bp2              2.125 bits 67.5 us [64.0, 70.0] 0.57x
+[time] m=4 bp2              2.125 bits 1113.0 us [1049.2, 1147.2] 7.15x
+[time] m=1 fp5              1.750 bits 68.4 us [67.0, 71.9] 0.84x
+[time] m=2 fp5              1.750 bits 91.5 us [90.9, 95.2] 0.77x
+[time] m=4 fp5              1.750 bits 184.9 us [184.3, 191.7] 1.19x
+[time] m=1 mlx2             2.250 bits 81.2 us [79.0, 83.7] 1.00x
+[time] m=2 mlx2             2.250 bits 118.3 us [117.7, 123.7] 1.00x
+[time] m=4 mlx2             2.250 bits 155.7 us [151.9, 162.1] 1.00x
+[time] m=1 p5               1.750 bits 71.1 us [69.3, 74.6] 0.88x
+[time] m=2 p5               1.750 bits 89.8 us [88.7, 95.5] 0.76x
+[time] m=4 p5               1.750 bits 127.2 us [125.8, 129.6] 0.82x
+[time] m=1 read 1.0         1.000 bits 37.2 us [35.6, 38.4] 0.46x
+[time] m=1 read 1.61        1.611 bits 50.8 us [50.4, 51.2] 0.63x
+[time] m=1 read 1.75        1.750 bits 53.7 us [53.2, 55.2] 0.66x
+[time] m=1 read 2.25        2.250 bits 64.8 us [61.8, 65.2] 0.80x
+[time] m=1 read 3.0         3.000 bits 79.1 us [75.4, 80.3] 0.97x
+[time] m=1 read 4.0         4.000 bits 100.1 us [96.3, 100.6] 1.23x

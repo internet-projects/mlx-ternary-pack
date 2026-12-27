@@ -1,0 +1,36 @@
+{
+ "name": "maple",
+ "mlx": "0.33.0",
+ "control_stock_512": {
+  "tokens": 4096,
+  "same_top1": 3651,
+  "top1_pct": 89.136,
+  "max_logit_diff": 16.125,
+  "mean_logit_diff": 0.41246,
+  "largest_source_gap_where_different": 13.5625
+ },
+ "packed_layers": 96,
+ "zeros": {
+  "weights": 19579011072,
+  "zeros": 7961806608,
+  "fraction": 0.40665,
+  "bitcos_code_bits": 1.5933
+ },
+ "small": {
+  "tokens": 4096,
+  "same_top1": 3673,
+  "top1_pct": 89.673,
+  "max_logit_diff": 17.125,
+  "mean_logit_diff": 0.40264,
+  "largest_source_gap_where_different": 15.9609
+ },
+ "fast": {
+  "tokens": 1024,
+  "same_top1": 1024,
+  "top1_pct": 100.0,
+  "max_logit_diff": 0.0,
+  "mean_logit_diff": 0.0,
+  "largest_source_gap_where_different": 0
+ },
+ "peak_gb": 10.27
+}

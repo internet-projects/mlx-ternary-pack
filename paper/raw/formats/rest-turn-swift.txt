@@ -1,0 +1,5 @@
+[mlx_ternary_pack] converted 401 layers (0 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 401 layers
+[types] swift {'float16 to float32, activations float32': 401} exact True, 401 packed layers, 14.6 GB held
+[decode] swift fair2  48.6 tok/s [48.6, 48.6], prompt 680 [679, 681], first 200 tokens the same
+[decode] swift small  45.5 tok/s [45.5, 45.7], prompt 675 [674, 688], first 200 tokens the same

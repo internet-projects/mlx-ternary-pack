@@ -1,0 +1,4 @@
+[model] nemotron stock: 128 tokens, decode 64.1 [64.0, 64.1], prompt 2665 (2667 tokens), load peak 10.24, run peak 15.16, footprint 16.82 GB, first 128 tokens as stock, same top token 256/256
+[model] nemotron small, table: 128 tokens, decode 204.2 [204.1, 204.3], prompt 1854 (2667 tokens), load peak 7.86, run peak 10.98, footprint 11.67 GB, first 62 tokens as stock, same top token 256/256
+[model] nemotron small: 128 tokens, decode 207.0 [206.8, 207.1], prompt 1997 (2667 tokens), load peak 7.86, run peak 10.98, footprint 11.67 GB, first 62 tokens as stock, same top token 256/256
+[model] nemotron fast: 128 tokens, decode 228.9 [224.2, 231.0], prompt 2443 (2667 tokens), load peak 9.27, run peak 14.42, footprint 15.24 GB, first 128 tokens as stock, same top token 256/256

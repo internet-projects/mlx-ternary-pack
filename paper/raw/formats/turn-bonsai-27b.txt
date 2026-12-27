@@ -1,0 +1,5 @@
+[mlx_ternary_pack] converted 498 layers (1 embeddings, 0 expert layers), skipped 0
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 498 layers
+[types] bonsai-27b no cast needed exact True, 498 packed layers, 13.5 GB held
+[decode] bonsai-27b fair2  54.9 tok/s [49.7, 55.7], prompt 843 [787, 1032], first 200 tokens the same
+[decode] bonsai-27b small  48.1 tok/s [47.7, 51.3], prompt 849 [787, 1139], first 200 tokens the same

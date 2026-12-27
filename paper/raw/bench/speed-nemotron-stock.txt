@@ -1,0 +1,1 @@
+RESULT {"name": "nemotron", "mode": "stock", "mlx": "0.33.0", "layers_changed": 0, "weights_gb": 10.24, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 2782.6, "decode": 64.4, "decode_min": 64.4, "decode_max": 64.4, "peak_gb": 15.16}

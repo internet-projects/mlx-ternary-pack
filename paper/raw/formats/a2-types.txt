@@ -1,0 +1,27 @@
+[types] {'mlx2': 'mlx.core.float16', 'mlx2 bf16': 'mlx.core.bfloat16'} inputs bfloat16
+[time] m=1 bitcos z=0.2     97.8 us [97.4, 97.9]  1.23x mlx2  1.52x mlx2 bf16
+[time] m=1 bitcos z=0.297   87.3 us [86.6, 87.9]  1.10x mlx2  1.36x mlx2 bf16
+[time] m=1 bitcos z=0.375   82.3 us [81.5, 82.8]  1.04x mlx2  1.28x mlx2 bf16
+[time] m=1 bitcos z=0.422   81.3 us [81.0, 81.5]  1.03x mlx2  1.26x mlx2 bf16
+[time] m=1 bitcos z=0.515   80.4 us [79.3, 81.3]  1.02x mlx2  1.25x mlx2 bf16
+[time] m=1 bp2              58.8 us [58.4, 61.1]  0.74x mlx2  0.91x mlx2 bf16
+[time] m=1 fp5              67.1 us [66.7, 67.4]  0.85x mlx2  1.04x mlx2 bf16
+[time] m=1 mlx2             79.2 us [78.3, 79.7]  1.00x mlx2  1.23x mlx2 bf16
+[time] m=1 mlx2 bf16        64.4 us [63.5, 65.5]  0.81x mlx2  1.00x mlx2 bf16
+[time] m=1 p5               69.9 us [69.7, 71.6]  0.88x mlx2  1.09x mlx2 bf16
+[time] m=1 read 1.0         35.3 us [34.5, 37.6]  0.45x mlx2  0.55x mlx2 bf16
+[time] m=1 read 1.61        48.3 us [47.1, 50.7]  0.61x mlx2  0.75x mlx2 bf16
+[time] m=1 read 1.75        51.2 us [50.5, 53.8]  0.65x mlx2  0.80x mlx2 bf16
+[time] m=1 read 2.25        61.4 us [60.9, 64.2]  0.77x mlx2  0.95x mlx2 bf16
+[time] m=1 read 3.0         75.8 us [74.7, 79.0]  0.96x mlx2  1.18x mlx2 bf16
+[time] m=1 read 4.0         95.8 us [94.9, 100.4]  1.21x mlx2  1.49x mlx2 bf16
+[time] m=2 bitcos z=0.2     113.6 us [113.0, 114.2]  0.97x mlx2  1.24x mlx2 bf16
+[time] m=2 bitcos z=0.297   110.0 us [108.7, 110.5]  0.93x mlx2  1.20x mlx2 bf16
+[time] m=2 bitcos z=0.375   105.9 us [105.8, 106.5]  0.90x mlx2  1.16x mlx2 bf16
+[time] m=2 bitcos z=0.422   105.1 us [104.6, 105.8]  0.89x mlx2  1.15x mlx2 bf16
+[time] m=2 bitcos z=0.515   104.6 us [104.2, 104.9]  0.89x mlx2  1.14x mlx2 bf16
+[time] m=2 bp2              64.1 us [62.7, 64.6]  0.54x mlx2  0.70x mlx2 bf16
+[time] m=2 fp5              91.2 us [91.0, 91.6]  0.78x mlx2  1.00x mlx2 bf16
+[time] m=2 mlx2             117.7 us [117.1, 117.8]  1.00x mlx2  1.28x mlx2 bf16
+[time] m=2 mlx2 bf16        91.6 us [91.1, 92.6]  0.78x mlx2  1.00x mlx2 bf16
+[time] m=2 p5               89.2 us [88.5, 89.7]  0.76x mlx2  0.97x mlx2 bf16

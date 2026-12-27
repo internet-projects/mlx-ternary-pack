@@ -1,0 +1,36 @@
+{
+ "name": "bitnet-2b4t",
+ "mlx": "0.33.0",
+ "control_stock_512": {
+  "tokens": 4096,
+  "same_top1": 4052,
+  "top1_pct": 98.926,
+  "max_logit_diff": 0.5,
+  "mean_logit_diff": 0.03032,
+  "largest_source_gap_where_different": 0.125
+ },
+ "packed_layers": 210,
+ "zeros": {
+  "weights": 2084044800,
+  "zeros": 879693294,
+  "fraction": 0.422109,
+  "bitcos_code_bits": 1.5779
+ },
+ "small": {
+  "tokens": 4096,
+  "same_top1": 4057,
+  "top1_pct": 99.048,
+  "max_logit_diff": 0.5,
+  "mean_logit_diff": 0.03081,
+  "largest_source_gap_where_different": 0.125
+ },
+ "fast": {
+  "tokens": 1024,
+  "same_top1": 1009,
+  "top1_pct": 98.535,
+  "max_logit_diff": 0.4062,
+  "mean_logit_diff": 0.02886,
+  "largest_source_gap_where_different": 0.125
+ },
+ "peak_gb": 2.15
+}

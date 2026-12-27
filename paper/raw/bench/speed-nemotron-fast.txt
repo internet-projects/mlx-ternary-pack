@@ -1,0 +1,5 @@
+[mlx_ternary_pack] converted 162 layers (0 embeddings, 46 expert layers), skipped 2
+[mlx_ternary_pack] bit-exact check: 0 mismatching elements over 162 layers
+[mlx_ternary_pack]   skip lm_head: need an affine 2-bit QuantizedLinear
+[mlx_ternary_pack]   skip backbone.embeddings: embedding is not affine 2-bit
+RESULT {"name": "nemotron", "mode": "fast", "mlx": "0.33.0", "layers_changed": 162, "weights_gb": 10.24, "prompt_tokens": 2048, "generated": [200, 200, 200], "prefill": 2784.8, "decode": 64.5, "decode_min": 64.5, "decode_max": 64.5, "peak_gb": 15.16}

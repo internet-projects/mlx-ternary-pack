@@ -1,0 +1,6 @@
+[model] {'model': 'bitnet-b1.58-2B-4T', 'mlx': '0.33.0', 'layers': 210, 'ternary_weights': 2084044800, 'gen': 128, 'zeros': 0.4221086293346477, 'bits': {'bp2': 2.125, 'bitcos': 1.7183265311762972, 'fp5': 1.75}}
+[decode] mlx2    283.5 tok/s [283.2, 283.6] 1.00x, first 128 tokens as mlx2
+[decode] p5      277.2 tok/s [276.7, 277.2] 0.98x, first 128 tokens as mlx2
+[decode] fp5     273.8 tok/s [273.5, 274.0] 0.97x, first 51 tokens as mlx2
+[decode] bp2     290.4 tok/s [289.7, 290.7] 1.02x, first 80 tokens as mlx2
+[decode] bitcos  222.0 tok/s [221.9, 222.1] 0.78x, first 80 tokens as mlx2

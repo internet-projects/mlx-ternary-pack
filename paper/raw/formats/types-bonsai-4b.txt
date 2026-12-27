@@ -1,0 +1,1 @@
+[types] bonsai-4b {'scales float16, activations float16': 252} 0 layers to cast

@@ -1,0 +1,1 @@
+{"path": "Ternary-Bonsai-27B-mlx-lossless-1.75bpw", "mode": "", "step": 2048, "weights": 5.89, "load_active": 5.89, "load_peak": 5.89, "load_foot": [6.42, 6.52], "prompt": 2048, "generated": 200, "active": 5.89, "peak": 11.53, "cache": 0.57, "foot": [6.92, 12.6], "prompt_tps": 289.4, "decode_tps": 49.9}
