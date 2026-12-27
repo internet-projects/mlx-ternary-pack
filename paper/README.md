@@ -1,6 +1,6 @@
 # Comparison kernels, scripts and results
 
-Material for the report *When Does Packing Ternary Weights Pay Off? Dense and Mixture-of-Experts Models on Apple Silicon* (Paris Michalas, December 2026). It is not part of the installed package.
+Material for the report [*When Does Packing Ternary Weights Pay Off? Dense and Mixture-of-Experts Models on Apple Silicon*](https://doi.org/10.5281/zenodo.25680871) (Paris Michalas, December 2026). It is not part of the installed package.
 
 All measurements are from one machine: a MacBook Pro with an M5 Max (40 GPU cores, 128 GB), macOS 26.7.3, MLX 0.33.0 and mlx-lm 0.32.2.
 

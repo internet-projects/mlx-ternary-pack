@@ -31,6 +31,8 @@ toolchain needed, stock MLX.
 
 What changed in each version: [CHANGELOG](CHANGELOG.md).
 
+Technical report: [When Does Packing Ternary Weights Pay Off? Dense and Mixture-of-Experts Models on Apple Silicon](https://doi.org/10.5281/zenodo.25680871). Its kernels, scripts and raw results are in [paper/](paper/).
+
 ## Install
 
 ```bash
@@ -242,6 +244,20 @@ our recipe for compressing them for MLX and GGUF, down to 1.75 bits per weight.
 * [FaizPalwala/mlx-ternary](https://github.com/FaizPalwala/mlx-ternary) packs
   5 trits per byte in padded 32-byte blocks (2.0 bits per weight), for
   Bonsai 27B.
+
+## Citation
+
+```bibtex
+@techreport{michalas2026ternary,
+  author      = {Michalas, Paraschos (Paris)},
+  title       = {When Does Packing Ternary Weights Pay Off? Dense and Mixture-of-Experts Models on Apple Silicon},
+  institution = {Internet Projects Ltd (NetProjects)},
+  year        = {2026},
+  publisher   = {Zenodo},
+  doi         = {10.5281/zenodo.25680871},
+  url         = {https://doi.org/10.5281/zenodo.25680871}
+}
+```
 
 ## Licence and credits
 

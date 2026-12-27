@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite the report."
+title: mlx-ternary-pack
+type: software
+authors:
+  - family-names: Michalas
+    given-names: Paraschos (Paris)
+    orcid: "https://orcid.org/0009-0004-6247-9165"
+    affiliation: Internet Projects Ltd (NetProjects)
+repository-code: "https://github.com/internet-projects/mlx-ternary-pack"
+license: Apache-2.0
+preferred-citation:
+  type: report
+  title: "When Does Packing Ternary Weights Pay Off? Dense and Mixture-of-Experts Models on Apple Silicon"
+  authors:
+    - family-names: Michalas
+      given-names: Paraschos (Paris)
+      orcid: "https://orcid.org/0009-0004-6247-9165"
+  institution:
+    name: Internet Projects Ltd (NetProjects)
+  year: 2026
+  doi: 10.5281/zenodo.25680871
