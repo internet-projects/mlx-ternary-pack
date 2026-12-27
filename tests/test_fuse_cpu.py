@@ -18,19 +18,21 @@ def _make(kind, rng, n, k=512, bias=False):
     l = TritLinear.from_trits(t, s, layout="p5", bias=b)
     if kind == "q2":
         l = l.to_quantized_linear()
+    elif kind == "fast":
+        l = l.to_fast()
     elif kind == "had":
         l = HadamardTritLinear(128, mx.ones((k,)), l)
     return l
 
 
-@pytest.mark.parametrize("kind", ["trit", "q2", "had"])
+@pytest.mark.parametrize("kind", ["trit", "q2", "fast", "had"])
 def test_fused_equals_separate(kind):
     rng = np.random.default_rng(0)
     root = nn.Module()
     attn, mlp = nn.Module(), nn.Module()
     root.attn, root.mlp = attn, mlp
     for nm, n in (("q_proj", 96), ("k_proj", 32), ("v_proj", 32)):
-        setattr(attn, nm, _make(kind, rng, n, bias=(kind == "trit")))
+        setattr(attn, nm, _make(kind, rng, n, bias=(kind in ("trit", "fast"))))
     for nm, n in (("gate_proj", 160), ("up_proj", 160)):
         setattr(mlp, nm, _make(kind, rng, n))
     mlp.down_proj = _make(kind, rng, 512, k=256) if False else nn.Linear(160, 512)

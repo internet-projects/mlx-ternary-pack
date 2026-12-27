@@ -64,8 +64,12 @@ def test_plain_mlx_lm_loads_model_file(tmp_path, monkeypatch):
 
     monkeypatch.setenv("MLX_TERNARY_MODE", "fast")
     m2, _ = lm_utils.load_model(dst, trust_remote_code=True)
-    assert isinstance(m2.model.layers[0].mlp.down_proj, nn.QuantizedLinear)
+    assert type(m2.model.layers[0].mlp.down_proj).__name__ == "FastLinear"
     assert mx.allclose(ref, m2(toks), atol=1e-3)
+    monkeypatch.setenv("MLX_TERNARY_MODE", "stock")
+    m2, _ = lm_utils.load_model(dst, trust_remote_code=True)
+    assert isinstance(m2.model.layers[0].mlp.down_proj, nn.QuantizedLinear)
+    assert mx.array_equal(ref, m2(toks))
     monkeypatch.delenv("MLX_TERNARY_MODE")
 
     # installed kit ignores the model file

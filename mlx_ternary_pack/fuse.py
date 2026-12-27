@@ -6,8 +6,8 @@ of that result when they are called with the same input object. One kernel
 instead of 2-3 means fewer launches and x is read once (and, for Hadamard
 packs, rotated once).
 
-Works for TritLinear, stock nn.QuantizedLinear (fast mode) and their Hadamard
-wrappers. A fused model is for inference only: do not save it.
+Works for TritLinear (small mode), FastLinear (fast mode), nn.QuantizedLinear
+(stock mode) and the Hadamard wrapper of small mode. A fused model is for inference only: do not save it.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 import mlx.core as mx
 import mlx.nn as nn
 
+from .fast import FastLinear
 from .layers import TritLinear
 
 GROUPS = [
@@ -32,7 +33,7 @@ def _unwrap(mod):
             return None  # stock 2-bit Hadamard layers: leave alone
         block = mod.block
         return block, (mod.signs if block else None), mod.inner
-    if isinstance(mod, (TritLinear, nn.QuantizedLinear)):
+    if type(mod) is FastLinear or isinstance(mod, (TritLinear, nn.QuantizedLinear)):
         return 0, None, mod
     return None
 
@@ -40,6 +41,8 @@ def _unwrap(mod):
 def _sig(lin):
     if isinstance(lin, TritLinear):
         return ("trit", lin.input_dims, lin.group_size, lin.layout, "tbiases" in lin, lin.tscales.dtype)
+    if isinstance(lin, FastLinear):
+        return ("fast", lin.input_dims, lin.group_size, lin.scales.shape[-1], lin.scales.dtype)
     return ("q", lin.weight.shape[1], lin.group_size, lin.bits, getattr(lin, "mode", "affine"),
             "biases" in lin, lin.scales.dtype)
 
@@ -65,6 +68,8 @@ def _concat(lins):
         new.tscales = mx.concatenate([l.tscales for l in lins])
         if "tbiases" in first:
             new.tbiases = mx.concatenate([l.tbiases for l in lins])
+    elif isinstance(first, FastLinear):
+        new = FastLinear(mx.concatenate([l.weight for l in lins]), mx.concatenate([l.scales for l in lins]), first.group_size)
     else:
         out = sum(l.weight.shape[0] for l in lins)
         k = first.weight.shape[1] * 32 // first.bits

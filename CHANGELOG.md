@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 (2026-12-27)
+
+A faster `fast` mode.
+
+* `fast` now decodes with kernels of its own, from MLX's 2-bit words without the
+  offsets, which are always minus the scale in a ternary model: 5-26%
+  faster than the original 2-bit builds on the dense models we measured, in
+  about the same memory. Expert layers included.
+* New mode `stock`: MLX's own 2-bit layers, exactly the original's output. That
+  is what `fast` was until now.
+* Loading in `fast` mode no longer keeps the packed and the unpacked weights in
+  memory together (Ternary Bonsai 27B: peak while loading 7.2 instead of 13.0 GB).
+* `small` mode computes the digits of a packed byte instead of looking them up
+  where that is faster (expert layers, and models that compute in 32-bit), with
+  the method of PrismML's llama.cpp fork. Bonsai 2 and 2.5: 2-4% faster.
+* Expert layers start fewer GPU jobs per token: Maple 294 -> 321 tok/s in `small`.
+* `small` mode reads prompts 512 tokens at a time in the command-line tools, for
+  a lower memory peak. `--prefill-step-size` changes it.
+* The files are unchanged: every model packed with 0.1 or 0.2 runs as it is. To
+  give plain mlx-lm the new runtime, run `add-model-file` on the folder.
+* `fuse_siblings` knows the new layers.
+
 ## 0.2.0 (2026-12-26)
 
 Mixture-of-experts models.

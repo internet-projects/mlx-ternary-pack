@@ -22,7 +22,7 @@ from pathlib import Path
 
 FILE_NAME = "mlx_ternary_pack_model.py"
 # Load order: a module comes after the modules it imports at top level.
-MODULES = ("pack", "planar", "kernels", "kernels7", "kernels14", "kernels_moe", "layers", "moe", "hadamard", "model")
+MODULES = ("pack", "planar", "kernels", "kernels7", "kernels14", "kernels_v3", "fast", "layers", "moe", "hadamard", "model")
 
 _TEMPLATE = '''"""mlx-ternary-pack runtime for this 1.75-bit model, for plain mlx-lm.
 
@@ -39,18 +39,16 @@ not edit. SHA-256 (first 12) of each embedded module:
 
 {hashes}
 
-Set MLX_TERNARY_MODE=fast to transcode the packed layers to stock MLX 2-bit
-at load (faster, about 22% more memory). Default: small.
+Set MLX_TERNARY_MODE=fast to unpack the layers to 2 bits per weight at load
+(faster on most models, about 21% more memory for them), or =stock for MLX's
+own 2-bit layers, which reproduce the source model exactly. Default: small.
 """
 
 import importlib
-import os
 import sys
 import types
 from dataclasses import dataclass
 from typing import Optional
-
-import mlx.core as mx
 
 BASE_MODEL_TYPE = {base!r}
 _PKG = {pkg!r}
@@ -109,13 +107,22 @@ class Model(_base.Model):
         if hasattr(super(), "sanitize"):
             weights = super().sanitize(weights)
         _runtime().model.install_trit_layers(self, self._trit_cfg, weights)
+        object.__setattr__(self, "_loaded", weights)
         return weights
 
     def load_weights(self, file_or_weights, strict=True):
         out = super().load_weights(file_or_weights, strict=strict)
-        if os.environ.get("MLX_TERNARY_MODE", "small") == "fast":
-            mx.eval(self.parameters())
-            _runtime().model.to_fast(self)
+        run = _runtime().model
+        mode = run.env_mode()
+        if mode != "small":
+            # mlx-lm still holds the packed arrays in the dict from sanitize()
+            # and in this list. It does not read them again, so let them go,
+            # or both forms of the weights would be in memory at once.
+            for held in (getattr(self, "_loaded", None), file_or_weights):
+                if isinstance(held, (dict, list)):
+                    held.clear()
+            run.to_fast(self, stock=mode == "stock")
+        object.__setattr__(self, "_loaded", None)
         return out
 '''
 

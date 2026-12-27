@@ -11,21 +11,22 @@ straight from that layout with Metal kernels compiled at run time. No
 toolchain needed, stock MLX.
 
 * **Lossless**: repacking a ternary 2-bit MLX build gives the exact same
-  weights, checked bit for bit. `fast` gives the original's output token for
-  token. `small` adds the numbers up in another order, so in a long answer it
-  can pick the other word where two are practically tied.
+  weights, checked bit for bit. `stock` mode gives the original's output token
+  for token. `small` and `fast` add the numbers up in another order, so in a
+  long answer they can pick the other word where two are practically tied.
 * **Smaller**: packed layers shrink by 22% against MLX 2-bit (1.75 instead of
   2.25 bits per weight). Whole downloads shrink by 6-23%, depending on how much
   of the model is not ternary (Ternary Bonsai 8B: 2.30 -> 1.79 GB; Ternary
   Bonsai 2.5 27B with its vision tower: 8.60 -> 7.00 GB; BitNet b1.58 2B:
   1.18 -> 1.11 GB). Per-model numbers are in the table below.
-* **Two modes**: `small` keeps the weights packed (least memory, about 83-105%
-  of `fast` decode speed depending on the model); `fast` unpacks to stock MLX
-  2-bit at load (stock speed, 2-bit memory). Same files for both.
+* **Two ways to run, same files**: `small` keeps the weights packed and needs
+  the least memory. `fast` unpacks them to 2 bits at load and decodes with our
+  own kernels: 5-26% faster than the original 2-bit build on the dense
+  models below, in about the same memory. See [Modes](#modes).
 * **Text and vision**: through mlx-lm, and through mlx-vlm for image input.
-* **Mixture of experts** (new in 0.2): expert layers run from the packed
-  weights too, with their own Metal kernel. Nota AI's ternary Nemotron 3.5
-  Lightning 30B-A3B: 10.24 -> 7.86 GB, 214 tok/s. See
+* **Mixture of experts**: expert layers run from the packed weights too, with
+  their own Metal kernels. Nota AI's ternary Nemotron 3.5 Lightning 30B-A3B:
+  10.24 -> 7.86 GB, 215 tok/s in `small`, 233 in `fast`. See
   [below](#mixture-of-experts).
 
 What changed in each version: [CHANGELOG](CHANGELOG.md).
@@ -48,7 +49,7 @@ mlx-ternary-pack vlm-generate --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.7
 
 `generate`, `chat` and `server` are mlx-lm's own tools and take the same
 options; `vlm-generate`, `vlm-chat` and `vlm-server` are mlx-vlm's. Add
-`--mode fast` for stock 2-bit speed.
+`--mode fast` for more speed.
 
 From Python:
 
@@ -72,12 +73,30 @@ Plain mlx-lm (0.32.2 or newer) runs it when you allow checkpoint code:
 ```bash
 pip install mlx-lm
 mlx_lm.generate --model netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit --trust-remote-code --prompt "Hello"
-MLX_TERNARY_MODE=fast mlx_lm.generate --model ... --trust-remote-code --prompt "Hello"   # stock 2-bit speed
+MLX_TERNARY_MODE=fast mlx_lm.generate --model ... --trust-remote-code --prompt "Hello"   # faster, more memory
 ```
 
 Text only (image input needs the package and mlx-vlm). The installed package
 ignores the file. `mlx-ternary-pack add-model-file DIR` adds it to a folder
 packed by an older version; `repack` adds it by default.
+
+### Modes
+
+| `--mode` | weights in memory | decoding | use it when |
+|---|---|---|---|
+| `small` (default) | packed, 1.75 bits | our kernels, straight from the packed weights | memory is short |
+| `fast` | 2 bits plus a scale, 2.125 bits | our kernels; MLX's own for prompts | speed matters more |
+| `stock` | MLX 2-bit layers, 2.25 bits | MLX | you want exactly the original's output |
+
+In a ternary model the offset of every 2-bit group is minus its scale, so `fast`
+does not store it. That is where its speed comes from: fewer bytes to read for
+the same weights.
+
+In `small` mode the command-line tools read prompts 512 tokens at a time instead
+of 2,048, which needs less work memory (Ternary Bonsai 27B: 1.7 GB less for the
+whole process). `--prefill-step-size` sets another value.
+
+From plain mlx-lm or mlx-vlm code, `MLX_TERNARY_MODE` sets the mode.
 
 ## Repack any ternary MLX build
 
@@ -110,42 +129,55 @@ Check a download (or a local folder) against its manifest:
 mlx-ternary-pack verify netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit
 ```
 
-## Speed (MacBook Pro M5 Max, MLX 0.32, greedy decode)
+## Speed and memory
 
-| model | stock 2-bit | small | fast |
-|---|---|---|---|
-| Loyal-6GB (Qwen3.8 27B, ternary) | 49.4-50.5 tok/s | 46.5-47.0 tok/s | 48.7-49.6 tok/s |
-| BitNet b1.58 2B-4T (vs stock mlx-lm BitLinear) | 252 tok/s | 271 tok/s | 272-276 tok/s |
+MacBook Pro M5 Max (40 GPU cores), MLX 0.33.0, mlx-lm 0.32.2, greedy decode of
+128 tokens after a prompt of about 2,000, median of three runs. Memory is the
+peak of the whole process. `2-bit` is `stock` mode, the original's own layers; the
+original build itself needs up to 1 GB less, because nothing is unpacked while
+it loads.
 
-The published repacks, in our
-[1.75-bit Ternary MLX collection](https://huggingface.co/collections/netprojects/175-bit-ternary-mlx-6b280f204ebe9eb3b7331397)
-(short check: plain mlx-lm 0.32.2 with the shipped model file, 32 greedy
-tokens, one run each, so expect a few percent of noise):
+| model | tok/s: 2-bit | small | fast | memory, GB: 2-bit | small | fast |
+|---|---|---|---|---|---|---|
+| Ternary Bonsai 8B | 157 | 152 | **171** | 4.4 | **3.7** | 4.3 |
+| Ternary Bonsai 27B | 56 | 51 | **62** | 11.9 | **8.8** | 11.5 |
+| Ternary Bonsai 2 9B | 128 | 145 | **158** | 7.2 | **5.1** | 6.8 |
+| Ternary Bonsai 2.5 27B | 44 | 46 | **55** | 15.9 | **10.7** | 15.3 |
+| Loyal-6GB (27B) | 50 | 46 | **52** | 13.1 | **9.5** | 12.4 |
+| BitNet b1.58 2B-4T | 251 | 247 | **267** | 3.0 | **2.8** | 2.9 |
 
-| model | download, 2-bit -> 1.75-bit | small | fast |
-|---|---|---|---|
-| [Ternary-Bonsai-1.7B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-1.7B-mlx-1.75bit) | 0.48 -> 0.38 GB (-22%) | 397 tok/s | 478 tok/s |
-| [Ternary-Bonsai-4B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-4B-mlx-1.75bit) | 1.13 -> 0.88 GB (-22%) | 262 tok/s | 288 tok/s |
-| [Ternary-Bonsai-8B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-8B-mlx-1.75bit) | 2.30 -> 1.79 GB (-22%) | 182 tok/s | 191 tok/s |
-| [Ternary-Bonsai-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-27B-mlx-1.75bit) | 8.49 -> 6.83 GB (-20%) | 55 tok/s | 60 tok/s |
-| [Ternary-Bonsai-2-2B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-2B-mlx-1.75bit) | 1.20 -> 1.11 GB (-7%) | 347 tok/s | 333 tok/s |
-| [Ternary-Bonsai-2-4B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-4B-mlx-1.75bit) | 1.87 -> 1.65 GB (-12%) | 215 tok/s | 209 tok/s |
-| [Ternary-Bonsai-2-9B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-9B-mlx-1.75bit) | 3.46 -> 2.97 GB (-14%) | 149 tok/s | 140 tok/s |
-| [Ternary-Bonsai-2-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) | 48 tok/s | 47 tok/s |
-| [Ternary-Bonsai-2.5-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) | 47 tok/s | 47 tok/s |
-| [Loyal-6GB-MLX-1.75bit](https://huggingface.co/netprojects/Loyal-6GB-MLX-1.75bit) | 8.34 -> 6.82 GB (-18%) | 49 tok/s | 52 tok/s |
-| [BitNet-b1.58-2B-4T-MLX-1.75bit](https://huggingface.co/netprojects/BitNet-b1.58-2B-4T-MLX-1.75bit) | 1.18 -> 1.11 GB (-6%) | 270 tok/s | 289 tok/s |
-| [Swift-Bonsai-2-27B-MLX-1.75bit](https://huggingface.co/netprojects/Swift-Bonsai-2-27B-MLX-1.75bit) (MLX 0.33, after a 2,048-token prompt) | 8.60 -> 7.00 GB (-19%) | 43 tok/s | 44 tok/s |
+`small` read the prompt 512 tokens at a time, the others 2,048; that is part of
+its lower memory. It read them 2-19% slower on most of these models; `fast`
+reads them as fast as `stock`, within the noise. Microsoft's own BitNet build has a
+format of its own and is not in the table. The mixture-of-experts models have
+[their own table](#mixture-of-experts).
 
-The mixture-of-experts models have [their own table](#mixture-of-experts).
+The gain over the original is larger on Bonsai 2 and 2.5 because those builds
+store their scales in another number format than they compute in, and MLX
+converts the scales at every step.
+
+### Downloads
+
+In our [1.75-bit Ternary MLX collection](https://huggingface.co/collections/netprojects/175-bit-ternary-mlx-6b280f204ebe9eb3b7331397):
+
+| model | download, 2-bit -> packed |
+|---|---|
+| [Ternary-Bonsai-1.7B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-1.7B-mlx-1.75bit) | 0.48 -> 0.38 GB (-22%) |
+| [Ternary-Bonsai-4B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-4B-mlx-1.75bit) | 1.13 -> 0.88 GB (-22%) |
+| [Ternary-Bonsai-8B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-8B-mlx-1.75bit) | 2.30 -> 1.79 GB (-22%) |
+| [Ternary-Bonsai-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-27B-mlx-1.75bit) | 8.49 -> 6.83 GB (-20%) |
+| [Ternary-Bonsai-2-2B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-2B-mlx-1.75bit) | 1.20 -> 1.11 GB (-7%) |
+| [Ternary-Bonsai-2-4B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-4B-mlx-1.75bit) | 1.87 -> 1.65 GB (-12%) |
+| [Ternary-Bonsai-2-9B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-9B-mlx-1.75bit) | 3.46 -> 2.97 GB (-14%) |
+| [Ternary-Bonsai-2-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) |
+| [Ternary-Bonsai-2.5-27B-mlx-1.75bit](https://huggingface.co/netprojects/Ternary-Bonsai-2.5-27B-mlx-1.75bit) | 8.60 -> 7.00 GB (-19%) |
+| [Loyal-6GB-MLX-1.75bit](https://huggingface.co/netprojects/Loyal-6GB-MLX-1.75bit) | 8.34 -> 6.82 GB (-18%) |
+| [BitNet-b1.58-2B-4T-MLX-1.75bit](https://huggingface.co/netprojects/BitNet-b1.58-2B-4T-MLX-1.75bit) | 1.18 -> 1.11 GB (-6%) |
+| [Swift-Bonsai-2-27B-MLX-1.75bit](https://huggingface.co/netprojects/Swift-Bonsai-2-27B-MLX-1.75bit) | 8.60 -> 7.00 GB (-19%) |
 
 The Bonsai 2, Bonsai 2.5 and Swift sizes include their vision towers. BitNet's own
 checkpoint already stores 2 bits per weight with one scale per tensor, so its
 packed layers shrink by 12% rather than 22%.
-
-Small mode is limited by arithmetic, not memory bandwidth (5 weights per byte
-need more work to unpack than 4). Prefill turns the packed weights into stock
-2-bit on the fly and uses MLX's matrix kernels.
 
 ## Mixture of experts
 
@@ -154,24 +186,23 @@ expert layers are read a few small matrices at a time. The packed form of
 mlx-lm's `QuantizedSwitchLinear` is `TritSwitchLinear`:
 
 * **Decode**: a Metal kernel multiplies each (token, expert) pair straight from
-  the packed weights.
-* **Prefill**: with many pairs, the layer is unpacked to stock 2-bit on the fly
-  and MLX's own `gather_qmm` does the product. `TRIT_MOE_MAXPAIRS` sets the
-  switch point (384 pairs by default).
+  the packed weights (`small`) or from the 2-bit words (`fast`).
+* **Prefill**: with many pairs, MLX's own `gather_qmm` does the product; in
+  `small` mode the layer is unpacked to 2 bits on the fly for it.
 
-MacBook Pro M5 Max, MLX 0.33, plain mlx-lm 0.32.2 with the shipped model file,
-greedy decode after a 2,048-token prompt, median of three runs:
+Same machine and method as above:
 
-| model | download, 2-bit -> packed | stock 2-bit | small | fast |
-|---|---|---|---|---|
-| [Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1.9bit](https://huggingface.co/netprojects/Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1.9bit) | 10.24 -> 7.86 GB (-23%) | 65 tok/s, 10.2 GB | 214 tok/s, 7.9 GB | 64 tok/s, 10.2 GB |
-| [Maple-Preview-MLX-1.64bit](https://huggingface.co/netprojects/Maple-Preview-MLX-1.64bit) | 5.31 -> 4.40 GB (-17%) | 363 tok/s, 5.9 GB | 309 tok/s, 4.4 GB | 363 tok/s, 5.9 GB |
+| model | download, 2-bit -> packed | tok/s: 2-bit | small | fast | memory, GB: 2-bit | small | fast |
+|---|---|---|---|---|---|---|---|
+| [Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1.9bit](https://huggingface.co/netprojects/Nemotron-3.5-Lightning-30B-A3B-Nota-Ternary-MLX-1.9bit) | 10.24 -> 7.86 GB (-23%) | 65 | 215 | **233** | 16.8 | **11.7** | 15.2 |
+| [Maple-Preview-MLX-1.64bit](https://huggingface.co/netprojects/Maple-Preview-MLX-1.64bit) | 5.31 -> 4.40 GB (-17%) | **362** | 321 | 352 | 7.8 | **6.1** | 7.3 |
 
-(GB in the speed columns: memory for the weights.) The large difference on
-Nemotron is not a general gain of packed weights over 2-bit. That model stores
-its scales in another 16-bit format than it computes in, and stock MLX converts
-the scales of all 128 experts at every step; our kernel reads only the experts
-it needs. Use `small` for this model.
+The large difference on Nemotron is not a general gain over 2-bit. That model
+stores its scales in another 16-bit format than it computes in, and stock MLX
+converts the scales of all 128 experts at every step; our kernels read only the
+experts a token needs. With its scales converted once by hand, stock 2-bit runs
+at about 199 tok/s. On Maple, plain 2-bit is still the fastest. `small` reads
+prompts about a quarter to a third slower than `stock` on these two models.
 
 ## Format
 
@@ -206,6 +237,8 @@ our recipe for compressing them for MLX and GGUF, down to 1.75 bits per weight.
   shipped model file.
 * llama.cpp `TQ1_0` and PrismML's `PTQ1_0` store ternary weights at about the
   same density for GGUF.
+* [Jakevin/mlx-ternary](https://huggingface.co/Jakevin/mlx-ternary) keeps 2-bit codes without an offset, as our
+  `fast` mode does.
 * [FaizPalwala/mlx-ternary](https://github.com/FaizPalwala/mlx-ternary) packs
   5 trits per byte in padded 32-byte blocks (2.0 bits per weight), for
   Bonsai 27B.

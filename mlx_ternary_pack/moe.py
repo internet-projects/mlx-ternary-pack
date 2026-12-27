@@ -23,10 +23,10 @@ import numpy as np
 
 from . import pack, planar
 
-# Up to this many (token, expert) pairs run on the gather kernel.
+# Up to this many (token, expert) pairs run on the gather kernel; for more, the
+# layer is unpacked to 2 bits first.
 MOE_MAX_PAIRS = int(os.environ.get("TRIT_MOE_MAXPAIRS", "384"))
-# [rows, simdgroups, blocks, lut] of kernels_moe.p5_gather_qmv.
-MOE_CFG = json.loads(os.environ.get("TRIT_MOE_CFG", '[2, 4, 1, "tg"]'))
+FP5_MOE_CFG = json.loads(os.environ.get("TRIT_FP5_MOE_CFG", "[4, 2]"))  # rows, simdgroups of kernels_v3
 
 
 def is_switch_linear(mod) -> bool:
@@ -151,17 +151,13 @@ class TritSwitchLinear(nn.Module):
             y = mx.gather_mm(x.astype(mx.float32), self.dequantize().swapaxes(-1, -2), rhs_indices=indices,
                              sorted_indices=sorted_indices).astype(x.dtype)
         elif x.shape[-2] == 1 and math.prod(batch) <= MOE_MAX_PAIRS:
-            from . import kernels_moe
+            from . import kernels_v3
+            from .fast import rows_for
 
-            xb = x.shape[:-2]
-            lhs = mx.arange(math.prod(xb), dtype=mx.uint32).reshape(xb)
-            r, sgs, bl, lut = MOE_CFG
-            y = kernels_moe.p5_gather_qmv(
-                x.reshape(-1, self.input_dims), self.trits, self.tscales,
-                mx.broadcast_to(lhs, batch).reshape(-1),
-                mx.broadcast_to(indices.astype(mx.uint32), batch).reshape(-1),
-                self.input_dims, self.group_size, rows=r, simdgroups=sgs, blocks=bl, lut=lut,
-            ).reshape(*batch, 1, self.output_dims)
+            r, sgs = FP5_MOE_CFG
+            y = kernels_v3.fp5_gather_qmv(rows_for(x, batch), self.trits, self.tscales, mx.broadcast_to(indices, batch),
+                                          self.input_dims, self.group_size, rows=r, simdgroups=sgs)
+            y = y.reshape(*batch, 1, self.output_dims)
         else:
             s = self.group_scales().astype(x.dtype)
             y = mx.gather_qmm(x, self._q2_words(), s, -s, rhs_indices=indices, transpose=True,
@@ -170,8 +166,14 @@ class TritSwitchLinear(nn.Module):
             y = y + mx.expand_dims(self.bias[indices], -2)
         return y
 
+    def to_fast(self):
+        """The layer for "fast" mode."""
+        from .fast import FastSwitchLinear
+
+        return FastSwitchLinear(self._q2_words(), self.tscales, self.group_size, self.get("bias"))
+
     def to_quantized_switch(self):
-        """Lossless conversion to a stock MLX 2-bit QuantizedSwitchLinear ("fast" mode)."""
+        """Lossless conversion to a stock MLX 2-bit QuantizedSwitchLinear ("stock" mode)."""
         from mlx_lm.models.switch_layers import QuantizedSwitchLinear
 
         q = QuantizedSwitchLinear(self.group_size, 1, 1, bias=False, group_size=self.group_size, bits=2)

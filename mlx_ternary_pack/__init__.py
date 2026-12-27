@@ -6,7 +6,7 @@ from .fuse import fuse_siblings
 from .moe import TritSwitchLinear
 from . import pack, gguf_ternary
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = [
     "TritLinear",
     "TritSwitchLinear",

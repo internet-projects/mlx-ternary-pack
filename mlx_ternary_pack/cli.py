@@ -1,8 +1,8 @@
 """mlx-ternary-pack command line.
 
-  mlx-ternary-pack generate --model REPO_OR_DIR --prompt "..." [--mode small|fast]
-  mlx-ternary-pack chat     --model REPO_OR_DIR [--mode small|fast]
-  mlx-ternary-pack server   --model REPO_OR_DIR [--mode small|fast] [--port 8080]
+  mlx-ternary-pack generate --model REPO_OR_DIR --prompt "..." [--mode small|fast|stock]
+  mlx-ternary-pack chat     --model REPO_OR_DIR [--mode small|fast|stock]
+  mlx-ternary-pack server   --model REPO_OR_DIR [--mode small|fast|stock] [--port 8080]
   mlx-ternary-pack repack   SRC_DIR_OR_REPO DST_DIR
   mlx-ternary-pack add-model-file DIR [DIR ...]   (let plain mlx-lm load a 1.75-bit dir)
   mlx-ternary-pack verify DIR_OR_REPO [--files-only] (check files and tensors against trit-manifest.json)
@@ -10,8 +10,12 @@
   mlx-ternary-pack vlm-chat / vlm-server                                         (vision, via mlx-vlm)
 
 generate / chat / server are mlx-lm's own tools (same options) with 1.75-bit
-loading added. --mode small keeps weights packed (least memory); --mode fast
-unpacks to stock MLX 2-bit at load (more memory, stock speed).
+loading added.
+  --mode small  keeps the weights packed: least memory (default). Prompts are
+                read 512 tokens at a time instead of 2,048, which needs less
+                work memory; --prefill-step-size changes that.
+  --mode fast   unpacks them to 2 bits at load: more memory, faster on most models.
+  --mode stock  unpacks them to MLX's own 2-bit layers: exactly the source model.
 """
 
 from __future__ import annotations
@@ -36,8 +40,10 @@ def _take_mode(argv):
         out.append(a)
         i += 1
     if mode is not None:
-        if mode not in ("small", "fast"):
-            sys.exit("--mode must be small or fast")
+        from .model import MODES
+
+        if mode not in MODES:
+            sys.exit(f"--mode must be one of {', '.join(MODES)}")
         os.environ["MLX_TERNARY_MODE"] = mode
     return out
 
@@ -94,6 +100,9 @@ def main(argv=None):
         from .model import patch_mlx_lm
 
         patch_mlx_lm()
+        step = "--prefill-step-size"
+        if os.environ.get("MLX_TERNARY_MODE", "small") == "small" and not any(a.split("=")[0] == step for a in rest):
+            rest += [step, "512"]
         mod = importlib.import_module(f"mlx_lm.{cmd}")
     else:
         sys.exit(f"unknown command {cmd!r}; see mlx-ternary-pack --help")

@@ -27,6 +27,11 @@ P5_MAX_ROWS = int(os.environ.get("TRIT_P5_MAXROWS", "4"))
 # tr-14 (M5 Max, chained up->down): tuned settings win at 3 and 4 tokens
 # (0.78x / 0.83x of stock 2-bit vs 0.85x / 0.97x before); 1-2 tokens keep p5_qmv.
 _P5_DEFAULT = '{"3": [2, 4, 3, 0, 1, "tg"], "4": [2, 2, 4, 0, 1, "tg"]}'
+# One token, symmetric weights: "fp5" computes the digits (kernels_v3), "table"
+# looks them up (kernels7.p5_qmv). "auto" is what was faster in whole models on an
+# M5 Max: fp5 with FP32 activations, table with 16-bit ones.
+P5_ONE = os.environ.get("TRIT_P5_ONE", "auto")
+FP5_CFG = __import__("json").loads(os.environ.get("TRIT_FP5_CFG", "[4, 4]"))  # rows, simdgroups
 P5_CFG = {int(k): v for k, v in __import__("json").loads(os.environ.get("TRIT_P5CFG", _P5_DEFAULT)).items()}
 
 
@@ -324,6 +329,12 @@ class TritLinear(nn.Module):
         if _metal():
             from . import kernels7
 
+            one = P5_ONE if P5_ONE != "auto" else "fp5" if x2.dtype == mx.float32 else "table"
+            if rows == 1 and biases is None and one == "fp5":
+                from . import kernels_v3
+
+                r, sgs = FP5_CFG
+                return kernels_v3.fp5_qmv(x2, self.trits, self.tscales, k, g, rows=r, simdgroups=sgs)
             if rows <= P5_MAX_ROWS:
                 cfg = P5_CFG.get(rows)
                 if cfg is not None:
@@ -359,9 +370,8 @@ class TritLinear(nn.Module):
             return kernels7.qg_qmv(x2, self.trits, self.tscales, biases, k, g, rows=4)
         return kernels7.qg_qmv(x2, self.trits, self.tscales, biases, k, g, rows=2)
 
-    def to_quantized_linear(self) -> nn.QuantizedLinear:
-        """Lossless conversion to a stock MLX affine 2-bit QuantizedLinear
-        ("fast" mode: same speed and memory as a normal 2-bit layer)."""
+    def _q2_words(self):
+        """The weights as MLX 2-bit words, uint32 [out, in / 16]."""
         g = self.group_size
         if g not in (32, 64, 128):
             raise ValueError("MLX 2-bit needs group_size 32, 64 or 128")
@@ -379,6 +389,20 @@ class TritLinear(nn.Module):
             d = unpack(np.array(self.trits), self.input_dims, g) + 1
             d = d.astype(np.uint32).reshape(self.output_dims, -1, 16)
             wq = mx.array((d << (np.arange(16, dtype=np.uint32) * 2)).sum(-1).astype(np.uint32))
+        return wq
+
+    def to_fast(self):
+        """The layer for "fast" mode (stock 2-bit when it has offsets of its own)."""
+        from .fast import FastLinear
+
+        if "tbiases" in self:
+            return self.to_quantized_linear()
+        return FastLinear(self._q2_words(), self.tscales, self.group_size, self.get("bias"))
+
+    def to_quantized_linear(self) -> nn.QuantizedLinear:
+        """Lossless conversion to a stock MLX affine 2-bit QuantizedLinear ("stock" mode)."""
+        g = self.group_size
+        wq = self._q2_words()
         ql = nn.QuantizedLinear(
             self.input_dims, self.output_dims, bias="bias" in self, group_size=g, bits=2
         )
@@ -446,6 +470,13 @@ class TritEmbedding(TritLinear):
 
     def as_linear(self, x):
         return TritLinear.__call__(self, x)
+
+    def to_fast(self):
+        from .fast import FastEmbedding
+
+        if "tbiases" in self:
+            return self.to_quantized_embedding()
+        return FastEmbedding(self._q2_words(), self.tscales, self.group_size)
 
     def to_quantized_embedding(self) -> nn.QuantizedEmbedding:
         ql = self.to_quantized_linear()

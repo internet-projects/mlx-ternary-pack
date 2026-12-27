@@ -10,6 +10,7 @@ pytest.importorskip("mlx_lm")
 from mlx_lm import utils as lm_utils  # noqa: E402
 from mlx_lm.models import llama  # noqa: E402
 
+from mlx_ternary_pack.fast import FastEmbedding  # noqa: E402
 from mlx_ternary_pack import convert_model, load_model, save_model  # noqa: E402
 from mlx_ternary_pack.layers import TritEmbedding  # noqa: E402
 from mlx_ternary_pack.manifest import verify_manifest, write_manifest  # noqa: E402
@@ -47,9 +48,9 @@ def test_embedding_packed_and_exact(tmp_path):
     dst = save_model(model, src, tmp_path / "t5", conv)
     cfg = json.loads((dst / "config.json").read_text())
     assert "mismatch" not in json.dumps(cfg["trit"])
-    for mode in ("small", "fast"):
+    for mode in ("small", "fast", "stock"):
         m2, _ = load_model(dst, mode=mode)
-        want = TritEmbedding if mode == "small" else nn.QuantizedEmbedding
+        want = {"small": TritEmbedding, "fast": FastEmbedding, "stock": nn.QuantizedEmbedding}[mode]
         assert isinstance(m2.model.embed_tokens, want)
         assert mx.allclose(ref, m2(toks), atol=1e-3)
     add_model_file(dst)

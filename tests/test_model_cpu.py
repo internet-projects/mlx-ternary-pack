@@ -10,6 +10,7 @@ import pytest
 pytest.importorskip("mlx_lm")
 from mlx_lm.models import llama  # noqa: E402
 
+from mlx_ternary_pack.fast import FastLinear  # noqa: E402
 from mlx_ternary_pack import TritLinear, convert_model, load_model, save_model  # noqa: E402
 
 CFG = dict(
@@ -76,9 +77,11 @@ def test_convert_save_load(tmp_path):
     out2 = m2(toks)
     assert mx.allclose(ref, out2, atol=1e-3)
 
+    stock, _ = load_model(dst, mode="stock")
+    assert isinstance(stock.model.layers[0].mlp.down_proj, nn.QuantizedLinear)
+    assert mx.array_equal(ref, stock(toks))
     m3, _ = load_model(dst, mode="fast")
-    assert isinstance(m3.model.layers[0].mlp.down_proj, nn.QuantizedLinear)
-    assert m3.model.layers[0].mlp.down_proj.bits == 2
+    assert isinstance(m3.model.layers[0].mlp.down_proj, FastLinear)
     out3 = m3(toks)
     assert mx.allclose(ref, out3, atol=1e-3)
 
@@ -173,6 +176,6 @@ def test_fused_model_same_logits_and_cache(tmp_path):
     convert_model(model, verbose=False)
     assert fuse_siblings(model) == 2 * 2  # qkv + gate/up per layer
     assert mx.allclose(decode(model), ref, atol=1e-3).item()
-    to_fast(model)  # fused cores become fused stock 2-bit
-    assert isinstance(model.model.layers[0].mlp.gate_proj.core.lin, nn.QuantizedLinear)
+    to_fast(model)  # fused cores become fused 2-bit
+    assert isinstance(model.model.layers[0].mlp.gate_proj.core.lin, FastLinear)
     assert mx.allclose(decode(model), ref, atol=1e-3).item()

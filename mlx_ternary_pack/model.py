@@ -34,6 +34,22 @@ def _named_modules(model):
     return [(p, m) for p, m in model.named_modules() if p]
 
 
+MODES = ("small", "fast", "stock")
+
+
+def env_mode():
+    mode = os.environ.get("MLX_TERNARY_MODE", "small")
+    if mode not in MODES:
+        raise ValueError(f"MLX_TERNARY_MODE must be one of {', '.join(MODES)}")
+    return mode
+
+
+def _get_module(model, path):
+    for p in path.split("."):
+        model = model[int(p)] if isinstance(model, list) else getattr(model, p)
+    return model
+
+
 def _set_module(model, path, new):
     parts = path.split(".")
     parent = model
@@ -205,29 +221,36 @@ def _trit_layers_from_weights(weights):
     return paths
 
 
-def to_fast(model, verbose=False):
-    """Turn every TritLinear back into a stock MLX 2-bit QuantizedLinear.
+def to_fast(model, stock=False, verbose=False):
+    """Unpack every packed layer to 2 bits per weight.
 
-    "fast" mode: the download stays small, but in memory the layers run at
-    stock 2-bit speed (and use 2-bit memory)."""
+    The download stays small; in memory the layers take about 21% more than
+    packed and decode faster. stock=True gives MLX's own 2-bit layers instead
+    of ours, which reproduce the source model exactly.
+
+    One layer at a time, so that packed and unpacked weights are not in memory
+    together (unless the caller still holds the packed arrays)."""
     from .layers import TritEmbedding
     from .moe import TritSwitchLinear
 
-    n = 0
-    for path, mod in _named_modules(model):
-        if isinstance(mod, TritSwitchLinear):
-            _set_module(model, path, mod.to_quantized_switch())
-            mx.eval(model.parameters())  # one expert layer at a time keeps the peak low
-            n += 1
+    paths = [p for p, m in _named_modules(model) if isinstance(m, (TritLinear, TritSwitchLinear))]
+    for path in paths:
+        mod = _get_module(model, path)
+        if not stock:
+            new = mod.to_fast()
+        elif isinstance(mod, TritSwitchLinear):
+            new = mod.to_quantized_switch()
         elif isinstance(mod, TritEmbedding):
-            _set_module(model, path, mod.to_quantized_embedding())
-            n += 1
-        elif isinstance(mod, TritLinear):
-            _set_module(model, path, mod.to_quantized_linear())
-            n += 1
+            new = mod.to_quantized_embedding()
+        else:
+            new = mod.to_quantized_linear()
+        mx.eval(new.parameters())
+        _set_module(model, path, new)
+        del mod, new
+        mx.clear_cache()
     if verbose:
-        print(f"[mlx_ternary_pack] fast mode: {n} layers as MLX 2-bit")
-    return n
+        print(f"[mlx_ternary_pack] {'stock' if stock else 'fast'} mode: {len(paths)} layers in 2 bits")
+    return len(paths)
 
 
 def install_trit_layers(model, tcfg, weights):
@@ -279,11 +302,12 @@ def install_trit_layers(model, tcfg, weights):
 def load_model(model_path, lazy=False, mode="small", fuse=None, **kw):
     """Load a T5 model directory with mlx-lm's model classes.
 
-    mode "small": weights stay packed in memory (about 22% less than 2-bit,
-    slower decode). mode "fast": transcode to stock MLX 2-bit at load.
+    mode "small": weights stay packed in memory (about 22% less than MLX 2-bit).
+    mode "fast": unpacked to 2 bits at load, with our kernels for decoding.
+    mode "stock": unpacked to MLX's own 2-bit layers, exactly the source model.
     """
-    if mode not in ("small", "fast"):
-        raise ValueError("mode must be 'small' or 'fast'")
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {', '.join(MODES)}")
     from mlx_lm import utils as lm_utils
 
     model_path = Path(model_path)
@@ -301,9 +325,9 @@ def load_model(model_path, lazy=False, mode="small", fuse=None, **kw):
         weights = model.sanitize(weights)
     install_trit_layers(model, config.get("trit", {}), weights)
     model.load_weights(list(weights.items()), strict=True)
-    if mode == "fast":
-        mx.eval(model.parameters())
-        to_fast(model)
+    del weights  # or the packed arrays stay in memory beside the unpacked ones
+    if mode != "small":
+        to_fast(model, stock=mode == "stock")
     if fuse is None:
         fuse = os.environ.get("TRIT_FUSE", "0") == "1"
     if fuse:
@@ -343,8 +367,7 @@ def patch_mlx_lm():
             return orig(model_path, lazy=lazy, strict=strict, model_config=model_config, **kw)
         lm_utils.load_model = orig
         try:
-            mode = os.environ.get("MLX_TERNARY_MODE", "small")
-            return load_model(model_path, lazy=lazy, mode=mode, model_config=model_config, **kw)
+            return load_model(model_path, lazy=lazy, mode=env_mode(), model_config=model_config, **kw)
         finally:
             lm_utils.load_model = patched
 
@@ -385,9 +408,11 @@ def patch_mlx_vlm():
                 q.pop(p, None)
         out = orig(model, config, weights, model_path, *a, **kw)
         m = out[0] if isinstance(out, tuple) else out
-        if os.environ.get("MLX_TERNARY_MODE", "small") == "fast":
-            mx.eval(m.parameters())
-            to_fast(m)
+        mode = env_mode()
+        if mode != "small":
+            if isinstance(weights, dict):
+                weights.clear()  # the model has them; mlx-vlm does not read them again
+            to_fast(m, stock=mode == "stock")
         return out
 
     patched._mlx_ternary_pack = True

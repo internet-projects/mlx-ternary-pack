@@ -13,6 +13,7 @@ pytest.importorskip("mlx_lm")
 from mlx_lm.models import nemotron_h  # noqa: E402
 from mlx_lm.models.switch_layers import QuantizedSwitchLinear, SwitchGLU  # noqa: E402
 
+from mlx_ternary_pack.fast import FastSwitchLinear  # noqa: E402
 from mlx_ternary_pack import TritSwitchLinear, convert_model, load_model, planar, save_model  # noqa: E402
 from mlx_ternary_pack.model_file import add_model_file  # noqa: E402
 from mlx_ternary_pack.moe import pack_q2  # noqa: E402
@@ -119,7 +120,10 @@ def test_nemotron_h_roundtrip(tmp_path):
     assert mx.allclose(ref, m2(toks), atol=1e-3)
     m3, _ = load_model(dst, mode="fast")
     assert not any(isinstance(m, TritSwitchLinear) for _, m in m3.named_modules())
+    assert any(isinstance(m, FastSwitchLinear) for _, m in m3.named_modules())
     assert mx.allclose(ref, m3(toks), atol=1e-3)
+    stock, _ = load_model(dst, mode="stock")
+    assert mx.array_equal(ref, stock(toks))
     # plain mlx-lm with the shipped file
     from mlx_lm import utils
 
@@ -181,6 +185,9 @@ def test_source_with_its_own_model_file(tmp_path):
     with pytest.raises(ValueError):
         load_model(dst)  # third-party code never runs without consent
     m2, _ = load_model(dst, trust_remote_code=True)
+    assert mx.allclose(ref, m2(toks), atol=1e-3)
+    m2, _ = load_model(dst, mode="fast", trust_remote_code=True)
+    assert m2.experts.up_proj.scales.shape[-1] == 1  # one scale per row, also when unpacked
     assert mx.allclose(ref, m2(toks), atol=1e-3)
     (dst / "own.py").unlink()  # the shipped file carries the source's code itself
     m3, _ = utils.load_model(dst, trust_remote_code=True)

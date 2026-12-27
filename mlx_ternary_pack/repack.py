@@ -111,7 +111,7 @@ def main(argv=None):
           f"in {time.perf_counter() - t0:.0f} s")
     out = dict(src=str(src), dst=str(dst), layers=len(conv), extra=len(extra), src_gb=src_gb, dst_gb=dst_gb,
                bit_exact=exact)
-    for mode in ("small", "fast"):
+    for mode in ("small", "fast", "stock"):
         m2, _ = load_model(dst, mode=mode, **trust)
         toks = greedy(m2, tok, a.check_tokens)
         same = next((i for i, (x, y) in enumerate(zip(ref, toks)) if x != y), min(len(ref), len(toks)))
@@ -123,7 +123,7 @@ def main(argv=None):
     out["text"] = tok.decode(ref)
     shutil.rmtree(dst / "__pycache__", ignore_errors=True)  # left by a source's own model file
     (dst / "repack-check.json").write_text(json.dumps(out, indent=1) + "\n")
-    m = write_manifest(dst, check={k: out[k] for k in ("bit_exact", "small_same", "fast_same")})
+    m = write_manifest(dst, check={k: out[k] for k in ("bit_exact", "small_same", "fast_same", "stock_same")})
     print(f"[repack] wrote {m.name}")
 
 
